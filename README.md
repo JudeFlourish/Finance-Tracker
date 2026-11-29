@@ -152,7 +152,7 @@ python-finance-tracker/
 │   │   ├── passwords.py     # hash_password() / check_password() (werkzeug, scrypt + salt)
 │   │   ├── validation.py    # validate_registration(): email and password rules
 │   │   ├── repository.py    # UserRepository: add, get, get_by_email, authenticate
-│   │   ├── login.py         # Flask-Login set-up: finds the logged-in user on each request
+│   │   ├── login.py         # Flask-Login set-up: finds the logged-in user, sends everyone else to /login
 │   │   └── routes.py        # /register, /login, /logout
 │   ├── expenses/
 │   │   ├── models.py        # Expense model (expenses table)
@@ -194,7 +194,7 @@ python-finance-tracker/
 │       ├── script.js        # chart rendering (expenses page and dashboard)
 │       └── confirm.js       # asks before delete / remove (every page)
 ├── tests/
-│   ├── conftest.py          # app, client and session fixtures (temporary, migrated database)
+│   ├── conftest.py          # app, client (logged in), anonymous and session fixtures (temporary, migrated database)
 │   ├── test_app_factory.py
 │   ├── test_auth.py         # password hashing, registration rules, UserRepository
 │   ├── test_budgets.py      # budgets page, repository, rules and validation
@@ -207,6 +207,7 @@ python-finance-tracker/
 │   ├── test_migrations.py   # new and old databases upgrade, data kept, models match migrations
 │   ├── test_performance.py  # expenses page and dashboard under 2 s with 1,000 expenses
 │   ├── test_login.py        # log in and out, same error for any wrong detail, safe next, cookie
+│   ├── test_protected_pages.py  # every route needs a login, back to the same page afterwards
 │   ├── test_register.py     # register page: success, each error, duplicate email, logged in after
 │   └── test_validation.py   # shared parsers and redirect_back
 ├── migrations/
@@ -219,6 +220,10 @@ python-finance-tracker/
 ```
 
 ## Routes
+
+Every route needs a login, except `/login`, `/register` and the static files. Without one you are
+sent to `/login` and back afterwards. A new route is private automatically; the few public ones are
+listed in `PUBLIC_ENDPOINTS` in `auth/login.py`.
 
 | Method | Route                   | Description                                                        |
 |--------|-------------------------|--------------------------------------------------------------------|
@@ -293,7 +298,7 @@ Categories: Food, Transport, Rent, Utilities, Health, Entertainment, Education, 
 
 This is a learning project, and these trade-offs were made on purpose:
 
-- **No login.** All data is shared by anyone who opens the app.
+- **Data is shared between accounts.** Every page needs a login, but all users still see and change the same expenses, income and budgets.
 - **No CSRF protection** on the forms.
 - **Debug mode is on** in `financeapp.py`. It must be turned off for production.
 - **Charts need internet**, because Chart.js is loaded from a CDN.

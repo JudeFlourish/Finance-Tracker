@@ -12,10 +12,13 @@
     <a href="/" class="logo">Finance Tracker</a>
     <!-- nav_links only holds pages that exist, see web.py -->
     <div class="nav-links">
+        {# the pages need a login, so without one there is nothing to link to #}
+        {% if current_user.is_authenticated %}
         {% for label, endpoint in nav_links %}
         <a href="{{ url_for(endpoint) }}"
            class="nav-link{% if request.blueprint == endpoint.split('.')[0] %} active{% endif %}">{{ label }}</a>
         {% endfor %}
+        {% endif %}
     </div>
     <!-- who is logged in; current_user comes from Flask-Login -->
     <div class="nav-account">

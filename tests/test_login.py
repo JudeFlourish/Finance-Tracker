@@ -17,6 +17,12 @@ def logged_in_id(client):
 
 
 @pytest.fixture
+def client(anonymous):
+    # these tests start logged out
+    return anonymous
+
+
+@pytest.fixture
 def ann(make_user):
     return make_user("ann@example.com")
 
@@ -167,10 +173,11 @@ def test_log_in_again_after_logging_out(client, ann):
 # nav bar
 
 def test_nav_when_logged_out(client):
-    page = client.get("/").get_data(as_text=True)
+    page = client.get("/login").get_data(as_text=True)
     assert 'href="/login"' in page
     assert 'href="/register"' in page
     assert 'action="/logout"' not in page
+    assert 'href="/expenses/"' not in page
 
 
 def test_nav_when_logged_in(client, ann):
