@@ -27,6 +27,12 @@ def logged_in_id(client):
         return session.get("_user_id")
 
 
+@pytest.fixture
+def client(anonymous):
+    # these tests start logged out
+    return anonymous
+
+
 # the page
 
 def test_register_page_has_the_form(client):
@@ -41,7 +47,7 @@ def test_register_page_has_the_form(client):
 
 
 def test_nav_shows_register_when_logged_out(client):
-    page = client.get("/").get_data(as_text=True)
+    page = client.get("/login").get_data(as_text=True)
     assert 'href="/register"' in page
 
 
@@ -130,12 +136,10 @@ def test_a_deleted_account_is_logged_out(client, session):
     register(client)
     session.delete(users(session)[0])
     session.commit()
-    page = client.get("/").get_data(as_text=True)
-    assert 'href="/register"' in page
+    assert client.get("/").location == "/login?next=/"
 
 
 def test_a_broken_user_id_in_the_session_is_logged_out(client):
     with client.session_transaction() as s:
         s["_user_id"] = "not-a-number"
-    page = client.get("/").get_data(as_text=True)
-    assert 'href="/register"' in page
+    assert client.get("/").location == "/login?next=/"

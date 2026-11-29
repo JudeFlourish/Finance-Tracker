@@ -3,6 +3,7 @@ from flask.testing import FlaskClient
 from flask_migrate import upgrade
 
 from finance_tracker import create_app
+from finance_tracker.auth.models import User
 from finance_tracker.auth.repository import UserRepository
 from finance_tracker.database import db
 
@@ -35,8 +36,24 @@ def app(tmp_path):
 
 
 @pytest.fixture
-def client(app):
+def anonymous(app):
+    """A browser that is not logged in."""
     return app.test_client()
+
+
+@pytest.fixture
+def client(app):
+    """A browser that is logged in, because every page needs it."""
+    with app.app_context():
+        # no real password: hashing one for every test would be slow
+        user = User(email="tester@example.com", password_hash="unused")
+        db.session.add(user)
+        db.session.commit()
+        user_id = user.id
+    client = app.test_client()
+    with client.session_transaction() as session:
+        session["_user_id"] = str(user_id)  # what login_user() stores
+    return client
 
 
 @pytest.fixture
