@@ -32,7 +32,10 @@ def init_app(app):
 def is_safe_path(target):
     # only paths on this site, like "/expenses/". "//evil.com" and "\\evil.com"
     # are read by browsers as links to another website, so they are refused
-    return target.startswith("/") and not target.startswith("//") and "\\" not in target
+    if not target.startswith("/") or target.startswith("//") or "\\" in target:
+        return False
+    # browsers drop tabs and newlines from a url, so "/<tab>/evil.com" would become "//evil.com"
+    return target.isprintable()
 
 
 def redirect_back(default_endpoint, **values):

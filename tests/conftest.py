@@ -3,6 +3,7 @@ from flask.testing import FlaskClient
 from flask_migrate import upgrade
 
 from finance_tracker import create_app
+from finance_tracker.auth.repository import UserRepository
 from finance_tracker.database import db
 
 
@@ -49,6 +50,26 @@ def app_context(app):
 def session(app_context):
     """The SQLAlchemy session that the repositories use."""
     return db.session
+
+
+PASSWORD = "correct horse"
+
+
+@pytest.fixture
+def make_user(app):
+    """Create an account straight in the database; returns its id."""
+    def _make(email="ann@example.com", password=PASSWORD):
+        with app.app_context():
+            return UserRepository(db.session).add(email, password).id
+    return _make
+
+
+def log_in(client, email="ann@example.com", password=PASSWORD, next_url=None):
+    """Post the login form, like a person would."""
+    form = {"email": email, "password": password}
+    if next_url is not None:
+        form["next"] = next_url
+    return client.post("/login", data=form)
 
 
 @pytest.fixture
