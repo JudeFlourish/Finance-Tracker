@@ -20,6 +20,7 @@
 
     <section class="card">
         <form action="{{ url_for('expenses.edit_expense', expense_id=expense.id) }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="next" value="{{ next_url }}">
             {{ expense_fields(categories, values) }}
             <div class="row">

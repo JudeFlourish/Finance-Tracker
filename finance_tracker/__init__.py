@@ -7,7 +7,7 @@ import os
 
 from flask import Flask
 
-from . import config, database, importer, web
+from . import config, csrf, database, importer, web
 from .auth import login
 
 
@@ -21,6 +21,8 @@ def create_app(test_config=None):
     os.makedirs(os.path.dirname(os.path.abspath(app.config["DATABASE"])), exist_ok=True)
     database.init_app(app)
     login.init_app(app)
+    # after login: a logged-out visitor is sent to the login page, not told about a token
+    csrf.init_app(app)
     importer.init_app(app)
     web.init_app(app)
 

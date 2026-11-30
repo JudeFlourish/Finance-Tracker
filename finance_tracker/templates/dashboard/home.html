@@ -60,6 +60,7 @@
         <section class="card">
             <h2>Quick add: expense</h2>
             <form action="{{ url_for('expenses.add_expense') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="next" value="{{ next_url }}">
                 {{ expense_fields(categories, {'date': default_date}, prefix='expense-') }}
                 <button type="submit" class="btn btn-blue full">Add expense</button>
@@ -69,6 +70,7 @@
         <section class="card">
             <h2>Quick add: income</h2>
             <form action="{{ url_for('income.add_income') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="next" value="{{ next_url }}">
                 {{ income_fields({'date': default_date}, prefix='income-') }}
                 <button type="submit" class="btn btn-blue full">Add income</button>

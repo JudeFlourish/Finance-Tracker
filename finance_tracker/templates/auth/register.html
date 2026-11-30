@@ -11,6 +11,7 @@
 
     <section class="card">
         <form action="{{ url_for('auth.register') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="field">
                 <label for="email">Email</label>
                 <input type="email" id="email" name="email" value="{{ email }}"
