@@ -3,9 +3,10 @@ from sqlalchemy import CheckConstraint, Float, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .database import db
+from .ownership import Owned
 
 
-class Entry(db.Model):
+class Entry(Owned, db.Model):
     """Any amount of money on a date. Expense and Income extend this.
 
     __abstract__: Entry has no table of its own, every subclass gets these

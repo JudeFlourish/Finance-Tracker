@@ -4,6 +4,7 @@ import io
 from datetime import date
 
 from flask import Blueprint, Response, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user
 
 from ..categories import CATEGORIES
 from ..database import db
@@ -80,6 +81,7 @@ def add_expense():
     except ValidationError as error:
         flash(str(error), "error")
     else:
+        expense.user_id = current_user.id
         _repo().add(expense)
         flash("Expense added.", "success")
     return redirect_back("expenses.index")

@@ -1,5 +1,6 @@
 """HTTP layer for budgets (US-05). No SQL and no validation rules in here."""
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user
 
 from ..categories import CATEGORIES, COLORS
 from ..database import db
@@ -30,6 +31,7 @@ def save_budget():
     except ValidationError as error:
         flash(str(error), "error")
     else:
+        budget.user_id = current_user.id
         changed = repo.get_by_category(budget.category) is not None
         repo.save(budget)
         action = "updated" if changed else "set"

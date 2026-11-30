@@ -36,7 +36,7 @@ def descriptions(expenses):
 def test_add_returns_id_and_get_reads_it_back(repo):
     new_id = repo.add(make())
     assert repo.get(new_id).to_dict() == {
-        "id": new_id, "description": "Lunch", "amount": 12.5, "date": "2026-11-05", "category": "Food",
+        "id": new_id, "description": "Lunch", "amount": 12.5, "date": "2026-11-05", "category": "Food", "user_id": None,
     }
 
 
@@ -186,7 +186,7 @@ def test_validate_expense_builds_expense():
         "description": " Bus ", "amount": "3", "date": "2026-11-05", "category": "Pizza",
     })
     assert expense.to_dict() == {
-        "id": None, "description": "Bus", "amount": 3.0, "date": "2026-11-05", "category": "Other",
+        "id": None, "description": "Bus", "amount": 3.0, "date": "2026-11-05", "category": "Other", "user_id": None,
     }
 
 

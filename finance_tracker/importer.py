@@ -4,6 +4,7 @@ import json
 import click
 from flask.cli import with_appcontext
 
+from .auth.repository import UserRepository
 from .database import db
 from .expenses.repository import ExpenseRepository
 from .expenses.validation import validate_expense
@@ -47,6 +48,10 @@ def import_json_command(path):
         expenses = read_expenses(path)
     except ImportFailed as error:
         raise click.ClickException(f"{error}. Nothing was imported.")
+    # for now the first account owns them; without one they wait for it (ownership.py)
+    owner = UserRepository(db.session).first_id()
+    for expense in expenses:
+        expense.user_id = owner
     # one transaction: every expense is saved, or none
     count = ExpenseRepository(db.session).add_many(expenses)
     click.echo(f"Imported {count} expenses.")

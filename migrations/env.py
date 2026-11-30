@@ -97,8 +97,18 @@ def run_migrations_online():
         context.configure(
             connection=connection,
             target_metadata=get_metadata(),
+            transactional_ddl=True,
             **conf_args
         )
+
+        # its own connection, closed afterwards, so this setting stays in here:
+        # with the check on, replacing a table could delete or refuse rows linked to it
+        connection.detach()
+        sqlite = connection.connection.dbapi_connection
+        sqlite.execute("PRAGMA foreign_keys = OFF")
+        # Python only starts a transaction by itself for INSERT/UPDATE/DELETE. With
+        # an explicit one the table changes are undone too: all of the upgrade, or nothing
+        sqlite.execute("BEGIN IMMEDIATE")
 
         with context.begin_transaction():
             context.run_migrations()

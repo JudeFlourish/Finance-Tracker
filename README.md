@@ -142,6 +142,7 @@ python-finance-tracker/
 │   ├── database.py          # SQLAlchemy (db) and Flask-Migrate set-up, up-to-date check
 │   ├── categories.py        # category list and chart colours
 │   ├── models.py            # Entry base model (shared by expenses and income)
+│   ├── ownership.py         # Owned (user_id on a model), old data goes to the first account
 │   ├── repository.py        # Repository base class: session + one transaction per save
 │   ├── validation.py        # ValidationError + shared field parsers
 │   ├── web.py               # redirect_back(), nav bar links, 404 page
@@ -205,6 +206,7 @@ python-finance-tracker/
 │   ├── test_importer.py     # import-json: good, bad and partly bad files
 │   ├── test_income.py       # income page, repository, rules and validation
 │   ├── test_migrations.py   # new and old databases upgrade, data kept, models match migrations
+│   ├── test_ownership.py    # every row has an owner, migration 0003 keeps all data
 │   ├── test_performance.py  # expenses page and dashboard under 2 s with 1,000 expenses
 │   ├── test_login.py        # log in and out, same error for any wrong detail, safe next, cookie
 │   ├── test_protected_pages.py  # every route needs a login, back to the same page afterwards
@@ -214,7 +216,8 @@ python-finance-tracker/
 │   ├── env.py               # Alembic set-up (made by flask db init)
 │   └── versions/            # one file per database change, applied in order
 │       ├── 0001_create_tables.py
-│       └── 0002_create_the_users_table.py
+│       ├── 0002_create_the_users_table.py
+│       └── 0003_add_user_id.py
 ├── pyproject.toml           # dependencies
 └── uv.lock                  # pinned versions
 ```
@@ -257,14 +260,16 @@ Each expense is one row in the `expenses` table (see `finance_tracker/expenses/m
 | `amount`      | REAL    | greater than 0                         |
 | `date`        | TEXT    | `YYYY-MM-DD`                           |
 | `category`    | TEXT    | one of the categories below            |
+| `user_id` | INTEGER | the account it belongs to; empty only until the first account is registered |
 
 Each monthly budget is one row in the `budgets` table:
 
 | Column          | Type    | Rule                                   |
 |-----------------|---------|----------------------------------------|
 | `id`            | INTEGER | primary key, never reused              |
-| `category`      | TEXT    | one of the categories below, unique (one budget per category) |
+| `category`      | TEXT    | one of the categories below, unique per user (one budget per user and category) |
 | `monthly_limit` | REAL    | greater than 0                         |
+| `user_id` | INTEGER | the account it belongs to; empty only until the first account is registered |
 
 Budgets are not linked to expenses, so removing a budget never deletes any expense.
 
@@ -276,6 +281,7 @@ Each income entry is one row in the `income` table, kept apart from expenses:
 | `source` | TEXT    | not blank (e.g. "Salary")              |
 | `amount` | REAL    | greater than 0                         |
 | `date`   | TEXT    | `YYYY-MM-DD`                           |
+| `user_id` | INTEGER | the account it belongs to; empty only until the first account is registered |
 
 Tables are created and changed only by migrations (`flask db upgrade`), so an existing database gets every change without losing data.
 
@@ -298,7 +304,7 @@ Categories: Food, Transport, Rent, Utilities, Health, Entertainment, Education, 
 
 This is a learning project, and these trade-offs were made on purpose:
 
-- **Data is shared between accounts.** Every page needs a login, but all users still see and change the same expenses, income and budgets.
+- **Data is shared between accounts.** Every row has an owner, but all users still see and change the same expenses, income and budgets.
 - **No CSRF protection** on the forms.
 - **Debug mode is on** in `financeapp.py`. It must be turned off for production.
 - **Charts need internet**, because Chart.js is loaded from a CDN.
