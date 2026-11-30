@@ -37,7 +37,7 @@
     </div>
 </nav>
 
-<main class="container">
+<main class="container{% block page_class %}{% endblock %}">
     <!-- messages from the last add, edit or delete, shown once -->
     {% for category, message in get_flashed_messages(with_categories=true) %}
     <div class="{{ category }}">{{ message }}</div>

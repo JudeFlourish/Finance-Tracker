@@ -15,8 +15,8 @@ def make(source="Salary", amount=1500, date="2026-11-01"):
 
 
 @pytest.fixture
-def repo(session):
-    return IncomeRepository(session)
+def repo(session, user_id):
+    return IncomeRepository(session, user_id)
 
 
 @pytest.fixture
@@ -44,7 +44,7 @@ def test_income_is_an_entry():
 
 def test_add_returns_id_and_get_reads_it_back(repo):
     new_id = repo.add(make())
-    assert repo.get(new_id).to_dict() == {"id": new_id, "source": "Salary", "amount": 1500, "date": "2026-11-01", "user_id": None}
+    assert repo.get(new_id).to_dict() == {"id": new_id, "source": "Salary", "amount": 1500, "date": "2026-11-01", "user_id": 1}
 
 
 def test_get_unknown_id_returns_none(repo):
@@ -61,10 +61,10 @@ def test_delete_unknown_id_returns_false(repo):
     assert repo.delete(99) is False
 
 
-def test_income_is_kept_apart_from_expenses(session, repo):
+def test_income_is_kept_apart_from_expenses(session, user_id, repo):
     repo.add(make())
-    assert ExpenseRepository(session).list() == []
-    ExpenseRepository(session).add(Expense(description="Lunch", amount=12.5, date="2026-11-01", category="Food"))
+    assert ExpenseRepository(session, user_id).list() == []
+    ExpenseRepository(session, user_id).add(Expense(description="Lunch", amount=12.5, date="2026-11-01", category="Food"))
     assert [i.source for i in repo.list()] == ["Salary"]
 
 

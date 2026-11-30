@@ -10,8 +10,8 @@ from finance_tracker.validation import ValidationError
 
 
 @pytest.fixture
-def repo(session):
-    return BudgetRepository(session)
+def repo(session, user_id):
+    return BudgetRepository(session, user_id)
 
 
 # create, change, delete
@@ -19,7 +19,7 @@ def repo(session):
 def test_save_creates_budget(repo):
     repo.save(Budget(category="Food", monthly_limit=300))
     budget = repo.get_by_category("Food")
-    assert budget.to_dict() == {"id": budget.id, "category": "Food", "monthly_limit": 300, "user_id": None}
+    assert budget.to_dict() == {"id": budget.id, "category": "Food", "monthly_limit": 300, "user_id": 1}
 
 
 def test_get_by_category_without_budget_returns_none(repo):
@@ -30,7 +30,7 @@ def test_save_again_changes_the_limit(repo):
     repo.save(Budget(category="Food", monthly_limit=300))
     first = repo.get_by_category("Food")
     repo.save(Budget(category="Food", monthly_limit=250.5))
-    assert [b.to_dict() for b in repo.list()] == [{"id": first.id, "category": "Food", "monthly_limit": 250.5, "user_id": None}]
+    assert [b.to_dict() for b in repo.list()] == [{"id": first.id, "category": "Food", "monthly_limit": 250.5, "user_id": 1}]
 
 
 def test_delete_removes_budget(repo):
@@ -44,8 +44,8 @@ def test_delete_unknown_id_returns_false(repo):
     assert repo.delete(99) is False
 
 
-def test_delete_budget_keeps_expenses(session, repo):
-    expenses = ExpenseRepository(session)
+def test_delete_budget_keeps_expenses(session, user_id, repo):
+    expenses = ExpenseRepository(session, user_id)
     expenses.add(Expense(description="Lunch", amount=12.5, date="2026-11-01", category="Food"))
     repo.save(Budget(category="Food", monthly_limit=300))
     repo.delete(repo.get_by_category("Food").id)
@@ -176,14 +176,14 @@ def test_invalid_change_keeps_old_limit(client, repo):
     assert repo.get_by_category("Food").monthly_limit == 300
 
 
-def test_remove_budget_keeps_expenses(client, session, repo, add_expense):
+def test_remove_budget_keeps_expenses(client, session, user_id, repo, add_expense):
     add_expense(description="Lunch", category="Food")
     repo.save(Budget(category="Food", monthly_limit=300))
     response = client.post(f"/budgets/{repo.get_by_category('Food').id}/delete")
     assert response.status_code == 302
     assert messages(client)[-1] == "Budget removed."
     assert repo.list() == []
-    assert [e.description for e in ExpenseRepository(session).list()] == ["Lunch"]
+    assert [e.description for e in ExpenseRepository(session, user_id).list()] == ["Lunch"]
 
 
 def test_remove_unknown_budget_returns_404(client):

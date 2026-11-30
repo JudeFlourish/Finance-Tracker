@@ -20,7 +20,7 @@ bp = Blueprint("expenses", __name__, url_prefix="/expenses")
 
 
 def _repo():
-    return ExpenseRepository(db.session)
+    return ExpenseRepository(db.session, current_user.id)
 
 
 @bp.get("/")
@@ -81,7 +81,6 @@ def add_expense():
     except ValidationError as error:
         flash(str(error), "error")
     else:
-        expense.user_id = current_user.id
         _repo().add(expense)
         flash("Expense added.", "success")
     return redirect_back("expenses.index")

@@ -3,6 +3,9 @@
 
 {% block title %}Edit Expense · Finance Tracker{% endblock %}
 
+{# one form on the page: a narrow column in the middle #}
+{% block page_class %} form-page{% endblock %}
+
 {% block content %}
     {# after a failed save show what the user typed, otherwise the saved values #}
     {% set values = form if form else {
@@ -15,7 +18,7 @@
     <h1>Edit Expense</h1>
     <p class="subtitle">Change the details and save. The same rules as adding apply.</p>
 
-    <section class="card narrow">
+    <section class="card">
         <form action="{{ url_for('expenses.edit_expense', expense_id=expense.id) }}" method="post">
             <input type="hidden" name="next" value="{{ next_url }}">
             {{ expense_fields(categories, values) }}

@@ -6,8 +6,8 @@ from finance_tracker.expenses.repository import ExpenseRepository
 
 
 @pytest.fixture
-def repo(session):
-    return ExpenseRepository(session)
+def repo(session, user_id):
+    return ExpenseRepository(session, user_id)
 
 
 def messages(client):
@@ -100,7 +100,7 @@ def test_edit_saves_changes(client, repo, groceries):
     assert response.location == "/expenses/"
     assert messages(client) == ["Expense updated."]
     assert repo.get(groceries).to_dict() == {
-        "id": groceries, "description": "Groceries Updated", "amount": 30.75, "date": "2026-10-02", "category": "Health", "user_id": None,
+        "id": groceries, "description": "Groceries Updated", "amount": 30.75, "date": "2026-10-02", "category": "Health", "user_id": 1,
     }
 
 

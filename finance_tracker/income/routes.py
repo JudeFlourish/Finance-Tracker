@@ -15,7 +15,7 @@ bp = Blueprint("income", __name__, url_prefix="/income")
 
 
 def _repo():
-    return IncomeRepository(db.session)
+    return IncomeRepository(db.session, current_user.id)
 
 
 @bp.get("/")
@@ -39,7 +39,6 @@ def add_income():
     except ValidationError as error:
         flash(str(error), "error")
     else:
-        income.user_id = current_user.id
         _repo().add(income)
         flash("Income added.", "success")
     return redirect_back("income.list_income")

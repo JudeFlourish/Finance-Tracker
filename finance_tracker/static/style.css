@@ -108,9 +108,10 @@ h2 {
     margin-bottom: 20px;
 }
 
-/* a card with one form, like the edit page */
-.card.narrow {
-    max-width: 520px;
+/* a page with one form (log in, register, edit expense): everything on it,
+   messages too, is one column in the middle */
+.container.form-page {
+    max-width: 560px;
 }
 
 /* filters on the left, add form on the right */

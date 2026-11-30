@@ -14,8 +14,8 @@ def make(description="Lunch", amount=12.5, date="2026-11-05", category="Food"):
 
 
 @pytest.fixture
-def repo(session):
-    return ExpenseRepository(session)
+def repo(session, user_id):
+    return ExpenseRepository(session, user_id)
 
 
 @pytest.fixture
@@ -36,7 +36,7 @@ def descriptions(expenses):
 def test_add_returns_id_and_get_reads_it_back(repo):
     new_id = repo.add(make())
     assert repo.get(new_id).to_dict() == {
-        "id": new_id, "description": "Lunch", "amount": 12.5, "date": "2026-11-05", "category": "Food", "user_id": None,
+        "id": new_id, "description": "Lunch", "amount": 12.5, "date": "2026-11-05", "category": "Food", "user_id": 1,
     }
 
 
@@ -78,7 +78,7 @@ def test_update_changes_every_field(repo):
     new_id = repo.add(make())
     changed = Expense(id=new_id, description="Brunch", amount=9, date="2026-11-06", category="Other")
     assert repo.update(changed) is True
-    assert repo.get(new_id).to_dict() == changed.to_dict()
+    assert repo.get(new_id).to_dict() == changed.to_dict() | {"user_id": 1}
 
 
 def test_update_does_not_add_a_second_row(repo):

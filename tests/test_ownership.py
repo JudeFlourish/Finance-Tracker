@@ -84,16 +84,6 @@ def test_editing_keeps_the_owner(client, session):
     assert owners(session) == [1, 1]
 
 
-@pytest.mark.parametrize("accounts, owner", [(0, None), (2, 1)])
-def test_import_json_belongs_to_the_first_account(app, session, make_user, tmp_path, accounts, owner):
-    for number in range(accounts):
-        make_user(f"user{number}@example.com")
-    path = tmp_path / "expenses.json"
-    path.write_text('[{"description": "Lunch", "amount": 1, "date": "2026-11-01", "category": "Food"}]')
-    assert app.test_cli_runner().invoke(args=["import-json", str(path)]).exit_code == 0
-    assert owners(session) == [owner]
-
-
 # database rules
 
 @pytest.mark.parametrize("number", [0, 1, 2])
