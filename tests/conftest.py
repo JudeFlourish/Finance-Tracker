@@ -42,14 +42,19 @@ def anonymous(app):
 
 
 @pytest.fixture
-def client(app):
-    """A browser that is logged in, because every page needs it."""
+def user_id(app):
+    """The account that client is logged in with."""
     with app.app_context():
         # no real password: hashing one for every test would be slow
         user = User(email="tester@example.com", password_hash="unused")
         db.session.add(user)
         db.session.commit()
-        user_id = user.id
+        return user.id
+
+
+@pytest.fixture
+def client(app, user_id):
+    """A browser that is logged in, because every page needs it."""
     client = app.test_client()
     with client.session_transaction() as session:
         session["_user_id"] = str(user_id)  # what login_user() stores

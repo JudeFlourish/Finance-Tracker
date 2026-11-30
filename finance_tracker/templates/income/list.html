@@ -9,17 +9,18 @@
 
     <div class="top">
         <section class="card">
+            <h2>Total</h2>
+            <p class="total-row">All income: <span class="pill big">${{ "%.2f"|format(total) }}</span></p>
+        </section>
+
+        <!-- on the right, like the form on the expenses page -->
+        <section class="card">
             <h2>Add Income</h2>
             <form action="{{ url_for('income.add_income') }}" method="post">
                 <input type="hidden" name="next" value="{{ next_url }}">
                 {{ income_fields({'date': today}) }}
                 <button type="submit" class="btn btn-blue full">Add</button>
             </form>
-        </section>
-
-        <section class="card">
-            <h2>Total</h2>
-            <p class="total-row">All income: <span class="pill big">${{ "%.2f"|format(total) }}</span></p>
         </section>
     </div>
 

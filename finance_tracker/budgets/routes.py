@@ -12,7 +12,7 @@ bp = Blueprint("budgets", __name__, url_prefix="/budgets")
 
 
 def _repo():
-    return BudgetRepository(db.session)
+    return BudgetRepository(db.session, current_user.id)
 
 
 @bp.get("/")
@@ -31,7 +31,6 @@ def save_budget():
     except ValidationError as error:
         flash(str(error), "error")
     else:
-        budget.user_id = current_user.id
         changed = repo.get_by_category(budget.category) is not None
         repo.save(budget)
         action = "updated" if changed else "set"

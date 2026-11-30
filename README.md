@@ -96,7 +96,7 @@ Other commands: `db current` (version your database is on), `db history` (all mi
 Earlier versions saved expenses in `expenses.json`. To move them into the database:
 
 ```bash
-uv run flask --app financeapp import-json expenses.json
+uv run flask --app financeapp import-json expenses.json --user you@example.com
 ```
 
 Every expense is checked first with the same rules as the add form. If any one is
@@ -143,7 +143,7 @@ python-finance-tracker/
 │   ├── categories.py        # category list and chart colours
 │   ├── models.py            # Entry base model (shared by expenses and income)
 │   ├── ownership.py         # Owned (user_id on a model), old data goes to the first account
-│   ├── repository.py        # Repository base class: session + one transaction per save
+│   ├── repository.py        # Repository (one transaction per save), OwnedRepository (one user's rows only)
 │   ├── validation.py        # ValidationError + shared field parsers
 │   ├── web.py               # redirect_back(), nav bar links, 404 page
 │   ├── charts.py            # chart data (totals per category and per day), expenses only
@@ -208,7 +208,9 @@ python-finance-tracker/
 │   ├── test_migrations.py   # new and old databases upgrade, data kept, models match migrations
 │   ├── test_ownership.py    # every row has an owner, migration 0003 keeps all data
 │   ├── test_performance.py  # expenses page and dashboard under 2 s with 1,000 expenses
+│   ├── test_layout.py       # forms are in the same place on every page
 │   ├── test_login.py        # log in and out, same error for any wrong detail, safe next, cookie
+│   ├── test_private_data.py # two people: neither sees or changes the other's data
 │   ├── test_protected_pages.py  # every route needs a login, back to the same page afterwards
 │   ├── test_register.py     # register page: success, each error, duplicate email, logged in after
 │   └── test_validation.py   # shared parsers and redirect_back
@@ -223,6 +225,9 @@ python-finance-tracker/
 ```
 
 ## Routes
+
+Each account only sees and changes its own data. Somebody else's expense, income or budget answers 404,
+as if it didn't exist.
 
 Every route needs a login, except `/login`, `/register` and the static files. Without one you are
 sent to `/login` and back afterwards. A new route is private automatically; the few public ones are
@@ -304,7 +309,6 @@ Categories: Food, Transport, Rent, Utilities, Health, Entertainment, Education, 
 
 This is a learning project, and these trade-offs were made on purpose:
 
-- **Data is shared between accounts.** Every row has an owner, but all users still see and change the same expenses, income and budgets.
 - **No CSRF protection** on the forms.
 - **Debug mode is on** in `financeapp.py`. It must be turned off for production.
 - **Charts need internet**, because Chart.js is loaded from a CDN.

@@ -7,6 +7,7 @@ user back here with the hidden "next" field.
 from datetime import date
 
 from flask import Blueprint, render_template, request
+from flask_login import current_user
 
 from ..budgets.repository import BudgetRepository
 from ..categories import CATEGORIES, COLORS
@@ -26,9 +27,9 @@ def home():
     today = date.today()
     month = stats.parse_month(request.args.get("month"), today)
 
-    expenses = ExpenseRepository(db.session).list(ExpenseFilter(start=month.start, end=month.end))
-    income = IncomeRepository(db.session).list(start=month.start, end=month.end)
-    budgets = BudgetRepository(db.session).list()
+    expenses = ExpenseRepository(db.session, current_user.id).list(ExpenseFilter(start=month.start, end=month.end))
+    income = IncomeRepository(db.session, current_user.id).list(start=month.start, end=month.end)
+    budgets = BudgetRepository(db.session, current_user.id).list()
 
     spent = total(expenses)
     earned = total(income)
