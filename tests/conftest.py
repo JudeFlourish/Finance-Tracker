@@ -26,6 +26,8 @@ def app(tmp_path):
     # every test gets its own empty database, so the real one is never touched
     app = create_app({
         "TESTING": True,
+        # most tests post without opening the page first; test_csrf.py turns it on
+        "WTF_CSRF_ENABLED": False,
         "DATABASE": str(tmp_path / "test.db"),
     })
     app.test_client_class = Client

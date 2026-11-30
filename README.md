@@ -139,6 +139,7 @@ python-finance-tracker/
 ├── finance_tracker/
 │   ├── __init__.py          # create_app(): config, database, one blueprint per feature
 │   ├── config.py            # settings from environment variables
+│   ├── csrf.py              # CSRF protection on every form (Flask-WTF)
 │   ├── database.py          # SQLAlchemy (db) and Flask-Migrate set-up, up-to-date check
 │   ├── categories.py        # category list and chart colours
 │   ├── models.py            # Entry base model (shared by expenses and income)
@@ -177,6 +178,7 @@ python-finance-tracker/
 │   ├── templates/
 │   │   ├── base.html        # shared layout: nav bar (Log in / Register, or your email and Log out), flash messages
 │   │   ├── 404.html         # page not found, in the app's layout
+│   │   ├── csrf_error.html  # shown when a form has no valid token
 │   │   ├── _forms.html      # expense and income form fields, shared by every form
 │   │   ├── auth/
 │   │   │   ├── register.html  # create an account
@@ -199,6 +201,7 @@ python-finance-tracker/
 │   ├── test_app_factory.py
 │   ├── test_auth.py         # password hashing, registration rules, UserRepository
 │   ├── test_budgets.py      # budgets page, repository, rules and validation
+│   ├── test_csrf.py         # every form has a token, nothing works without it, escaping
 │   ├── test_dashboard.py    # months, balance, budget progress, recent activity, quick add
 │   ├── test_db.py           # tables, constraints, SQLAlchemy session
 │   ├── test_expense_repository.py  # repository, filters, validate_expense
@@ -225,6 +228,9 @@ python-finance-tracker/
 ```
 
 ## Routes
+
+Every POST needs a CSRF token, or it is refused with 400. A new POST form needs this line inside it:
+`<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">`
 
 Each account only sees and changes its own data. Somebody else's expense, income or budget answers 404,
 as if it didn't exist.
@@ -309,7 +315,6 @@ Categories: Food, Transport, Rent, Utilities, Health, Entertainment, Education, 
 
 This is a learning project, and these trade-offs were made on purpose:
 
-- **No CSRF protection** on the forms.
 - **Debug mode is on** in `financeapp.py`. It must be turned off for production.
 - **Charts need internet**, because Chart.js is loaded from a CDN.
 
@@ -319,5 +324,5 @@ This is a learning project, and these trade-offs were made on purpose:
 - [x] Add unit tests with pytest
 - [x] Edit existing expenses
 - [ ] Track income as well as expenses
-- [ ] User accounts and CSRF protection (Flask-Login, Flask-WTF)
+- [x] User accounts and CSRF protection (Flask-Login, Flask-WTF)
 # Finance-Tracker

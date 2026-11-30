@@ -11,6 +11,7 @@
 
     <section class="card">
         <form action="{{ url_for('auth.login') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <!-- the page to go back to after logging in, checked again on the server -->
             <input type="hidden" name="next" value="{{ next_url }}">
             <div class="field">

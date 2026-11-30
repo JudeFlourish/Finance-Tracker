@@ -17,6 +17,7 @@
         <section class="card">
             <h2>Add Income</h2>
             <form action="{{ url_for('income.add_income') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="next" value="{{ next_url }}">
                 {{ income_fields({'date': today}) }}
                 <button type="submit" class="btn btn-blue full">Add</button>
@@ -44,6 +45,7 @@
                     <td class="right">
                         <form action="{{ url_for('income.delete_income', income_id=i.id) }}" method="post"
                               class="confirm-form" data-confirm="Delete this income?">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="next" value="{{ next_url }}">
                             <button type="submit" class="btn-delete">Delete</button>
                         </form>
