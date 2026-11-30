@@ -46,7 +46,7 @@ def test_add_saves_expense(client, add_expense, repo):
     assert messages(client) == ["Expense added."]
     [saved] = repo.list()
     assert saved.to_dict() == {
-        "id": saved.id, "description": "Bus", "amount": 3.0, "date": "2026-11-05", "category": "Other",
+        "id": saved.id, "description": "Bus", "amount": 3.0, "date": "2026-11-05", "category": "Other", "user_id": 1,
     }
 
 
@@ -100,7 +100,7 @@ def test_edit_saves_changes(client, repo, groceries):
     assert response.location == "/expenses/"
     assert messages(client) == ["Expense updated."]
     assert repo.get(groceries).to_dict() == {
-        "id": groceries, "description": "Groceries Updated", "amount": 30.75, "date": "2026-10-02", "category": "Health",
+        "id": groceries, "description": "Groceries Updated", "amount": 30.75, "date": "2026-10-02", "category": "Health", "user_id": None,
     }
 
 

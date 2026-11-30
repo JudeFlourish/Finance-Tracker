@@ -50,8 +50,8 @@ def test_imports_old_file_with_same_values(run_import, session):
     assert result.exit_code == 0
     assert result.output.strip() == "Imported 2 expenses."
     assert [e.to_dict() for e in saved(session)] == [
-        {"id": 1, "description": "Lunch", "amount": 12.5, "date": "2026-11-01", "category": "Food"},
-        {"id": 2, "description": "Bus", "amount": 3.0, "date": "2026-11-05", "category": "Transport"},
+        {"id": 1, "description": "Lunch", "amount": 12.5, "date": "2026-11-01", "category": "Food", "user_id": None},
+        {"id": 2, "description": "Bus", "amount": 3.0, "date": "2026-11-05", "category": "Transport", "user_id": None},
     ]
 
 

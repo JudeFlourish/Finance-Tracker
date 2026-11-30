@@ -209,10 +209,8 @@ def test_bad_old_rows_stop_the_upgrade_and_change_nothing(tmp_path, caplog):
     """)
     before = schema(path)
     assert "Can't upgrade the expenses table: rows with id 2, 3 break its rules" in upgrade_error(path, caplog)
-    # Alembic makes its own (empty) version table first; no version in it means
-    # the next `db upgrade` runs this migration again once the rows are fixed
-    assert [t for t in schema(path) if t[1] != "alembic_version"] == before
-    assert query(path, "SELECT * FROM alembic_version") == []
+    # one transaction, so not even Alembic's own version table is left behind
+    assert schema(path) == before
     assert query(path, "SELECT count(*) FROM expenses") == [(3,)]
 
     # after fixing the rows, the same upgrade goes through

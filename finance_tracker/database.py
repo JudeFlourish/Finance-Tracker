@@ -11,7 +11,7 @@ from alembic.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import MetaData
+from sqlalchemy import MetaData, event
 from sqlalchemy.orm import DeclarativeBase
 
 # every constraint gets a predictable name, e.g. "ck_expenses_amount_positive",
@@ -44,8 +44,9 @@ db = SQLAlchemy(model_class=Base)
 # `flask db ...` works from any folder
 MIGRATIONS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "migrations")
 
-# render_as_batch: SQLite can't change a column or constraint in place, so
-# Alembic copies the table instead (needed when user_id is added in US-12)
+# render_as_batch: SQLite can't change a column or constraint in place, so a
+# generated migration copies the table instead. Check the result: the copy
+# loses AUTOINCREMENT (see 0003_add_user_id.py)
 migrate = Migrate(directory=MIGRATIONS_DIR, render_as_batch=True)
 
 
@@ -87,6 +88,9 @@ def init_app(app):
     path = os.path.abspath(app.config["DATABASE"])
     app.config.setdefault("SQLALCHEMY_DATABASE_URI", f"sqlite:///{path}")
     db.init_app(app)
+    with app.app_context():
+        # SQLite only checks foreign keys (like user_id) when asked, on every connection
+        event.listen(db.engine, "connect", lambda conn, _: conn.execute("PRAGMA foreign_keys = ON"))
     import_models()
     # adds the `flask db` commands (upgrade, migrate, downgrade, ...);
     # tables are created and changed by migrations/, not on startup

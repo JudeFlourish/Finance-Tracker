@@ -2,6 +2,7 @@
 from datetime import date
 
 from flask import Blueprint, abort, flash, render_template, request
+from flask_login import current_user
 
 from ..database import db
 from ..models import total
@@ -38,6 +39,7 @@ def add_income():
     except ValidationError as error:
         flash(str(error), "error")
     else:
+        income.user_id = current_user.id
         _repo().add(income)
         flash("Income added.", "success")
     return redirect_back("income.list_income")

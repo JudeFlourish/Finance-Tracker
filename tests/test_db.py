@@ -32,19 +32,18 @@ def test_tables_and_indexes_are_created(app):
     with app.app_context():
         inspector = inspect(db.engine)
         assert set(inspector.get_table_names()) >= {"expenses", "income", "budgets"}
-        assert [i["name"] for i in inspector.get_indexes("expenses")] == ["idx_expenses_date"]
-        assert [i["name"] for i in inspector.get_indexes("income")] == ["idx_income_date"]
+        assert [i["name"] for i in inspector.get_indexes("expenses")] == ["idx_expenses_user_date"]
+        assert [i["name"] for i in inspector.get_indexes("income")] == ["idx_income_user_date"]
 
 
-def test_columns_match_the_old_schema(app):
-    # same column names as schema.sql had, so databases made before SQLAlchemy still work
+def test_columns(app):
     with app.app_context():
         inspector = inspect(db.engine)
         columns = {t: [c["name"] for c in inspector.get_columns(t)] for t in ("expenses", "income", "budgets")}
     assert columns == {
-        "expenses": ["id", "description", "category", "amount", "date"],
-        "income": ["id", "source", "amount", "date"],
-        "budgets": ["id", "category", "monthly_limit"],
+        "expenses": ["id", "description", "category", "amount", "date", "user_id"],
+        "income": ["id", "source", "amount", "date", "user_id"],
+        "budgets": ["id", "category", "monthly_limit", "user_id"],
     }
 
 
@@ -53,7 +52,7 @@ def test_valid_row_is_saved(conn):
     conn.commit()
     row = conn.execute("SELECT * FROM expenses").fetchone()
     assert dict(row) == {
-        "id": 1, "description": "Lunch", "amount": 12.5, "date": "2026-11-05", "category": "Food",
+        "id": 1, "description": "Lunch", "amount": 12.5, "date": "2026-11-05", "category": "Food", "user_id": None,
     }
 
 
@@ -127,5 +126,5 @@ def test_one_budget_per_category(app):
 
 
 def test_repr_shows_the_values():
-    assert repr(Budget(category="Food", monthly_limit=300)) == "Budget(id=None, category='Food', monthly_limit=300)"
+    assert repr(Budget(category="Food", monthly_limit=300)) == "Budget(id=None, category='Food', monthly_limit=300, user_id=None)"
 

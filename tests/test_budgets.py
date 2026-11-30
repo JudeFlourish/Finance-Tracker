@@ -19,7 +19,7 @@ def repo(session):
 def test_save_creates_budget(repo):
     repo.save(Budget(category="Food", monthly_limit=300))
     budget = repo.get_by_category("Food")
-    assert budget.to_dict() == {"id": budget.id, "category": "Food", "monthly_limit": 300}
+    assert budget.to_dict() == {"id": budget.id, "category": "Food", "monthly_limit": 300, "user_id": None}
 
 
 def test_get_by_category_without_budget_returns_none(repo):
@@ -30,7 +30,7 @@ def test_save_again_changes_the_limit(repo):
     repo.save(Budget(category="Food", monthly_limit=300))
     first = repo.get_by_category("Food")
     repo.save(Budget(category="Food", monthly_limit=250.5))
-    assert [b.to_dict() for b in repo.list()] == [{"id": first.id, "category": "Food", "monthly_limit": 250.5}]
+    assert [b.to_dict() for b in repo.list()] == [{"id": first.id, "category": "Food", "monthly_limit": 250.5, "user_id": None}]
 
 
 def test_delete_removes_budget(repo):
@@ -94,7 +94,7 @@ def test_database_allows_one_budget_per_category(session):
 
 def test_validate_budget():
     budget = validate_budget({"category": "Food", "monthly_limit": "300"})
-    assert budget.to_dict() == {"id": None, "category": "Food", "monthly_limit": 300.0}
+    assert budget.to_dict() == {"id": None, "category": "Food", "monthly_limit": 300.0, "user_id": None}
 
 
 @pytest.mark.parametrize("form, message", [

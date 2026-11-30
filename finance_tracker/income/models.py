@@ -10,7 +10,7 @@ class Income(Entry):
     __table_args__ = (
         *entry_checks(),
         not_blank("source"),
-        Index("idx_income_date", "date"),
+        Index("idx_income_user_date", "user_id", "date"),
         {"sqlite_autoincrement": True},
     )
 
