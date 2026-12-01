@@ -45,7 +45,7 @@ git clone https://github.com/firdavz/python-finance-tracker.git
 cd python-finance-tracker
 
 uv sync            # creates .venv and installs the exact versions from uv.lock
-cp .env.example .env   # then put your own SECRET_KEY in .env
+cp .env.example .env   # then put your own SECRET_KEY in .env, the app needs it to start
 uv run flask --app financeapp db upgrade   # creates the database and its tables
 ```
 
@@ -53,7 +53,7 @@ uv run flask --app financeapp db upgrade   # creates the database and its tables
 
 ```bash
 uv run python financeapp.py
-# or: uv run flask --app financeapp run --debug
+# or: uv run flask --app financeapp run
 ```
 
 Then open **http://127.0.0.1:5000** in your browser.
@@ -107,12 +107,17 @@ running it again adds the same expenses a second time.
 ### Configuration
 
 Settings are read from environment variables, or from a `.env` file in the project folder.
-`.env` is git-ignored; `.env.example` shows every setting with placeholder values. All are optional.
+`.env` is git-ignored; `.env.example` shows every setting with placeholder values. Only `SECRET_KEY`
+is required. A missing key or an unclear value stops the app from starting, with a message that says what to fix.
 
 | Variable     | Default                           | Purpose                     |
 |--------------|-----------------------------------|-----------------------------|
-| `SECRET_KEY` | random key made at startup        | Flask secret key            |
+| `SECRET_KEY` | none, required (random in debug mode and tests) | Signs the login cookie. The placeholder `change-me` counts as missing |
+| `FLASK_DEBUG` | `0` (off)                        | `1`: restart on code changes and show errors in the browser. Only on your own machine |
 | `DATABASE`   | `instance/finance.db`             | SQLite database file        |
+| `SESSION_COOKIE_SECURE` | `0`: Secure when the request is HTTPS | `1`: always Secure, for a proxy that handles HTTPS. Over plain HTTP nobody can log in with it |
+
+While developing, put `FLASK_DEBUG=1` in `.env`. The login cookie is always `HttpOnly` and `SameSite=Lax`.
 
 ### Tests
 
@@ -138,7 +143,7 @@ python-finance-tracker/
 ├── financeapp.py            # entry point: create_app() and run
 ├── finance_tracker/
 │   ├── __init__.py          # create_app(): config, database, one blueprint per feature
-│   ├── config.py            # settings from environment variables
+│   ├── config.py            # settings from environment variables, checked at startup; cookie settings
 │   ├── csrf.py              # CSRF protection on every form (Flask-WTF)
 │   ├── database.py          # SQLAlchemy (db) and Flask-Migrate set-up, up-to-date check
 │   ├── categories.py        # category list and chart colours
@@ -201,6 +206,7 @@ python-finance-tracker/
 │   ├── test_app_factory.py
 │   ├── test_auth.py         # password hashing, registration rules, UserRepository
 │   ├── test_budgets.py      # budgets page, repository, rules and validation
+│   ├── test_config.py       # secret key required, debug off by default, cookie settings
 │   ├── test_csrf.py         # every form has a token, nothing works without it, escaping
 │   ├── test_dashboard.py    # months, balance, budget progress, recent activity, quick add
 │   ├── test_db.py           # tables, constraints, SQLAlchemy session
@@ -313,9 +319,8 @@ Categories: Food, Transport, Rent, Utilities, Health, Entertainment, Education, 
 
 ## Known Limitations
 
-This is a learning project, and these trade-offs were made on purpose:
+This is a learning project, and this trade-off was made on purpose:
 
-- **Debug mode is on** in `financeapp.py`. It must be turned off for production.
 - **Charts need internet**, because Chart.js is loaded from a CDN.
 
 ## Roadmap
