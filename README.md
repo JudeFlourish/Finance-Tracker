@@ -180,6 +180,7 @@ python-finance-tracker/
 │   │   └── routes.py        # budgets page: set, change, remove
 │   ├── dashboard/
 │   │   ├── stats.py         # Month, recent_transactions(), budget_progress() (plain functions)
+│   │   ├── report.py        # build_report(): the month's numbers, for the dashboard and the PDF report
 │   │   └── routes.py        # home page; only reads the other features' repositories
 │   ├── templates/
 │   │   ├── base.html        # shared layout: nav bar (Log in / Register, or your email and Log out), flash messages
@@ -227,6 +228,7 @@ python-finance-tracker/
 │   ├── test_protected_pages.py  # every route needs a login, back to the same page afterwards
 │   ├── test_password_field.py  # every password field has a Show / Hide button
 │   ├── test_register.py     # register page: success, each error, duplicate email, logged in after
+│   ├── test_report.py       # the report's numbers: totals, categories, order, cents
 │   └── test_validation.py   # shared parsers and redirect_back
 ├── migrations/
 │   ├── env.py               # Alembic set-up (made by flask db init)

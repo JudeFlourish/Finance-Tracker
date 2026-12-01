@@ -16,10 +16,13 @@ from ..database import db
 from ..expenses.filters import ExpenseFilter
 from ..expenses.repository import ExpenseRepository
 from ..income.repository import IncomeRepository
-from ..models import total
 from . import stats
+from .report import build_report
 
 bp = Blueprint("dashboard", __name__)
+
+# how many lines "recent activity" shows
+RECENT = 5
 
 
 @bp.get("/")
@@ -31,18 +34,18 @@ def home():
     income = IncomeRepository(db.session, current_user.id).list(start=month.start, end=month.end)
     budgets = BudgetRepository(db.session, current_user.id).list()
 
-    spent = total(expenses)
-    earned = total(income)
+    # the same numbers as in the PDF report
+    report = build_report(month, expenses, income, budgets)
     return render_template(
         "dashboard/home.html",
         month=month,
         is_current_month=month.contains(today.isoformat()),
-        earned=earned,
-        spent=spent,
-        balance=earned - spent,
-        budgets=stats.budget_progress(budgets, expenses),
+        earned=report.earned,
+        spent=report.spent,
+        balance=report.balance,
+        budgets=report.budgets,
         colors=COLORS,
-        recent=stats.recent_transactions(expenses, income),
+        recent=report.transactions[:RECENT],
         chart_data=chart_data(expenses),
         has_expenses=bool(expenses),
         categories=CATEGORIES,

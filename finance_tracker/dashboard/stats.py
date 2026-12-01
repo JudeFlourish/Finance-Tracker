@@ -66,6 +66,7 @@ class Transaction:
 
 
 def recent_transactions(expenses, income, limit=5):
+    """Newest first. limit=None gives all of them."""
     items = [Transaction("expense", e.date, e.description, e.category, e.amount) for e in expenses]
     items += [Transaction("income", i.date, i.source, "Income", i.amount) for i in income]
     # sort is stable, so on the same day the order the repositories gave is kept
@@ -101,4 +102,5 @@ def budget_progress(budgets, expenses):
     spent = {}
     for e in expenses:
         spent[e.category] = spent.get(e.category, 0) + e.amount
-    return [BudgetProgress(b.category, b.monthly_limit, spent.get(b.category, 0)) for b in budgets]
+    # rounded to cents, or spending exactly the limit could count as over it
+    return [BudgetProgress(b.category, b.monthly_limit, round(spent.get(b.category, 0), 2)) for b in budgets]
