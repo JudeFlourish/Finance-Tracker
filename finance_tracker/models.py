@@ -34,4 +34,5 @@ def not_blank(column):
 
 def total(entries):
     # works for expenses and income alike, because both are entries
-    return sum(e.amount for e in entries)
+    # rounded to cents: 0.1 + 0.2 is 0.30000000000000004 in floating point
+    return round(sum(e.amount for e in entries), 2)
