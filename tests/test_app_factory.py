@@ -15,7 +15,7 @@ def test_default_config(monkeypatch, tmp_path):
     # checks the settings only, so no real database is created
     clear_env(monkeypatch)
     settings = config.from_environment(str(tmp_path))
-    assert settings["SECRET_KEY"]
+    assert settings["SECRET_KEY"] is None  # see test_config.py for what happens then
     assert settings["DATABASE"] == os.path.join(str(tmp_path), "finance.db")
 
 

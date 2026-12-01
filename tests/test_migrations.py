@@ -48,7 +48,7 @@ CREATE INDEX IF NOT EXISTS idx_income_date ON income (date);
 
 def make_app(path, testing=True):
     """An app on that database file, without running any migration."""
-    return create_app({"TESTING": testing, "DATABASE": str(path)})
+    return create_app({"TESTING": testing, "SECRET_KEY": "test-key", "DATABASE": str(path)})
 
 
 def run_sql(path, sql):

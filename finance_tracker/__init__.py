@@ -16,6 +16,7 @@ def create_app(test_config=None):
     app.config.from_mapping(config.from_environment(app.instance_path))
     if test_config:
         app.config.update(test_config)
+    config.init_app(app)
 
     # make the folder for the SQLite file (instance/ by default, not committed)
     os.makedirs(os.path.dirname(os.path.abspath(app.config["DATABASE"])), exist_ok=True)
