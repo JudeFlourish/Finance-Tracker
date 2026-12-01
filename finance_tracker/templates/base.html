@@ -24,6 +24,8 @@
     <div class="nav-account">
         {% if current_user.is_authenticated %}
         <span class="nav-user">{{ current_user.email }}</span>
+        <a href="{{ url_for('auth.change_password') }}"
+           class="nav-link{% if request.endpoint == 'auth.change_password' %} active{% endif %}">Change password</a>
         <!-- a form, because logging out changes something (see auth/routes.py) -->
         <form action="{{ url_for('auth.logout') }}" method="post" class="inline-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

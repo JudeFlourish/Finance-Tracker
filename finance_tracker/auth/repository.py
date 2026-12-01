@@ -49,3 +49,13 @@ class UserRepository(Repository):
             waste_a_check(password)
             return None
         return user if check_password(user.password_hash, password) else None
+
+    def change_password(self, user_id, current, new):
+        """Save a new password, but only when current is the right one.
+        Returns False, and changes nothing, when it isn't."""
+        user = self.get(user_id)
+        if user is None or not check_password(user.password_hash, current):
+            return False
+        user.password_hash = hash_password(new)
+        self._commit()
+        return True

@@ -29,7 +29,7 @@ def parse_email(value):
 
 
 def parse_new_password(password, confirm):
-    """The rules for a new password; used by register (and change password, US-15)."""
+    """The rules for a new password; used by register and change password."""
     if not isinstance(password, str) or len(password) < MIN_PASSWORD_LENGTH:
         raise ValidationError(f"Your password needs at least {MIN_PASSWORD_LENGTH} characters")
     if len(password) > MAX_PASSWORD_LENGTH:

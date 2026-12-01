@@ -9,6 +9,7 @@ The goal of this project was to learn server-side web development: routing, hand
 - **Add, edit and delete expenses** with a description, amount, date and category
 - **Home dashboard:** pick a month and see its income, spending and balance (income − spending), quick-add an expense or income, budget progress (spent vs limit per category), recent activity and charts
 - **Income:** record money coming in (source, amount, date), see the total, delete entries; kept apart from expenses
+- **Accounts:** register, log in and change your password; your data is private to you
 - **Monthly budgets:** set, change or remove a spending limit for any category
 - **Filter** by start date, end date and category
 - **Running total** for the current filter
@@ -158,9 +159,9 @@ python-finance-tracker/
 │   │   ├── models.py        # User model (users table: email, password hash, created_at)
 │   │   ├── passwords.py     # hash_password() / check_password() (werkzeug, scrypt + salt)
 │   │   ├── validation.py    # validate_registration(): email and password rules
-│   │   ├── repository.py    # UserRepository: add, get, get_by_email, authenticate
+│   │   ├── repository.py    # UserRepository: add, get, get_by_email, authenticate, change_password
 │   │   ├── login.py         # Flask-Login set-up: finds the logged-in user, sends everyone else to /login
-│   │   └── routes.py        # /register, /login, /logout
+│   │   └── routes.py        # /register, /login, /logout, /account/password
 │   ├── expenses/
 │   │   ├── models.py        # Expense model (expenses table)
 │   │   ├── filters.py       # ExpenseFilter (date range and category from the url, as query conditions)
@@ -187,7 +188,8 @@ python-finance-tracker/
 │   │   ├── _forms.html      # expense and income form fields, shared by every form
 │   │   ├── auth/
 │   │   │   ├── register.html  # create an account
-│   │   │   └── login.html     # log in
+│   │   │   ├── login.html     # log in
+│   │   │   └── change_password.html  # current password, then the new one twice
 │   │   ├── dashboard/
 │   │   │   └── home.html    # month totals, balance, budget progress, quick add, recent activity, charts
 │   │   ├── expenses/
@@ -206,6 +208,7 @@ python-finance-tracker/
 │   ├── test_app_factory.py
 │   ├── test_auth.py         # password hashing, registration rules, UserRepository
 │   ├── test_budgets.py      # budgets page, repository, rules and validation
+│   ├── test_change_password.py  # success, wrong current password, rules, only your own account
 │   ├── test_config.py       # secret key required, debug off by default, cookie settings
 │   ├── test_csrf.py         # every form has a token, nothing works without it, escaping
 │   ├── test_dashboard.py    # months, balance, budget progress, recent activity, quick add
@@ -265,6 +268,8 @@ listed in `PUBLIC_ENDPOINTS` in `auth/login.py`.
 | GET    | `/login`                | Log in page. Optional query param: `next` (a page on this site)    |
 | POST   | `/login`                | Logs you in and goes to `next` or the dashboard                    |
 | POST   | `/logout`               | Logs you out and shows the log in page                             |
+| GET    | `/account/password`     | Change password page                                               |
+| POST   | `/account/password`     | Changes it if the current password is right and the new one valid  |
 
 ## Data Model
 
@@ -319,8 +324,9 @@ Categories: Food, Transport, Rent, Utilities, Health, Entertainment, Education, 
 
 ## Known Limitations
 
-This is a learning project, and this trade-off was made on purpose:
+This is a learning project, and these trade-offs were made on purpose:
 
+- **Changing the password doesn't log out other browsers** that are already logged in.
 - **Charts need internet**, because Chart.js is loaded from a CDN.
 
 ## Roadmap

@@ -7,6 +7,10 @@ def test_account_forms_are_in_the_middle(anonymous, url):
     assert '<main class="container form-page">' in anonymous.get(url).get_data(as_text=True)
 
 
+def test_change_password_form_is_in_the_middle(client):
+    assert '<main class="container form-page">' in client.get("/account/password").get_data(as_text=True)
+
+
 def test_edit_form_is_in_the_middle(client, add_expense):
     add_expense()
     assert '<main class="container form-page">' in client.get("/expenses/1/edit").get_data(as_text=True)
