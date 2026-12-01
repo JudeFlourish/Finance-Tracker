@@ -51,6 +51,8 @@
 
 <!-- asks before delete / remove buttons, on every page -->
 <script src="{{ url_for('static', filename='confirm.js') }}"></script>
+<!-- Show / Hide in password fields; does nothing on a page without one -->
+<script src="{{ url_for('static', filename='password.js') }}"></script>
 {% block scripts %}{% endblock %}
 
 </body>

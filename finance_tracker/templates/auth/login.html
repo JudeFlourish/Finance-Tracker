@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_forms.html" import password_field %}
 
 {% block title %}Log in · Finance Tracker{% endblock %}
 
@@ -19,11 +20,7 @@
                 <input type="email" id="email" name="email" value="{{ email }}"
                        autocomplete="email" required autofocus>
             </div>
-            <div class="field">
-                <label for="password">Password</label>
-                <!-- current-password: lets the browser fill in the saved password -->
-                <input type="password" id="password" name="password" autocomplete="current-password" required>
-            </div>
+            {{ password_field('Password', 'password', 'current-password') }}
             <button type="submit" class="btn btn-blue full">Log in</button>
         </form>
         <p class="form-note">No account yet? <a href="{{ url_for('auth.register') }}">Create one</a></p>

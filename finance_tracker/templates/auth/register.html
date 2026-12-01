@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_forms.html" import password_field %}
 
 {% block title %}Register · Finance Tracker{% endblock %}
 
@@ -17,18 +18,8 @@
                 <input type="email" id="email" name="email" value="{{ email }}"
                        autocomplete="email" required autofocus>
             </div>
-            <div class="field">
-                <label for="password">Password</label>
-                <!-- new-password: lets the browser offer to make and save a strong password -->
-                <input type="password" id="password" name="password" minlength="{{ min_length }}" maxlength="128"
-                       autocomplete="new-password" aria-describedby="password-hint" required>
-                <small id="password-hint" class="hint">At least {{ min_length }} characters.</small>
-            </div>
-            <div class="field">
-                <label for="confirm">Confirm password</label>
-                <input type="password" id="confirm" name="confirm" minlength="{{ min_length }}" maxlength="128"
-                       autocomplete="new-password" required>
-            </div>
+            {{ password_field('Password', 'password', 'new-password', min_length, hint=true) }}
+            {{ password_field('Confirm password', 'confirm', 'new-password', min_length) }}
             <button type="submit" class="btn btn-blue full">Create account</button>
         </form>
         <p class="form-note">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>

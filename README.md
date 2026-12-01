@@ -9,7 +9,7 @@ The goal of this project was to learn server-side web development: routing, hand
 - **Add, edit and delete expenses** with a description, amount, date and category
 - **Home dashboard:** pick a month and see its income, spending and balance (income − spending), quick-add an expense or income, budget progress (spent vs limit per category), recent activity and charts
 - **Income:** record money coming in (source, amount, date), see the total, delete entries; kept apart from expenses
-- **Accounts:** register, log in and change your password; your data is private to you
+- **Accounts:** register, log in and change your password, with a Show / Hide button in every password field; your data is private to you
 - **Monthly budgets:** set, change or remove a spending limit for any category
 - **Filter** by start date, end date and category
 - **Running total** for the current filter
@@ -185,7 +185,7 @@ python-finance-tracker/
 │   │   ├── base.html        # shared layout: nav bar (Log in / Register, or your email and Log out), flash messages
 │   │   ├── 404.html         # page not found, in the app's layout
 │   │   ├── csrf_error.html  # shown when a form has no valid token
-│   │   ├── _forms.html      # expense and income form fields, shared by every form
+│   │   ├── _forms.html      # expense, income and password form fields, shared by every form
 │   │   ├── auth/
 │   │   │   ├── register.html  # create an account
 │   │   │   ├── login.html     # log in
@@ -202,7 +202,8 @@ python-finance-tracker/
 │   └── static/
 │       ├── style.css        # Layout and dark theme
 │       ├── script.js        # chart rendering (expenses page and dashboard)
-│       └── confirm.js       # asks before delete / remove (every page)
+│       ├── confirm.js       # asks before delete / remove (every page)
+│       └── password.js      # Show / Hide in every password field
 ├── tests/
 │   ├── conftest.py          # app, client (logged in), anonymous and session fixtures (temporary, migrated database)
 │   ├── test_app_factory.py
@@ -224,6 +225,7 @@ python-finance-tracker/
 │   ├── test_login.py        # log in and out, same error for any wrong detail, safe next, cookie
 │   ├── test_private_data.py # two people: neither sees or changes the other's data
 │   ├── test_protected_pages.py  # every route needs a login, back to the same page afterwards
+│   ├── test_password_field.py  # every password field has a Show / Hide button
 │   ├── test_register.py     # register page: success, each error, duplicate email, logged in after
 │   └── test_validation.py   # shared parsers and redirect_back
 ├── migrations/
