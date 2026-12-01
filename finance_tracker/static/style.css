@@ -47,6 +47,7 @@ body {
 .nav-account {
     margin-left: auto;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 16px;
 }
@@ -245,6 +246,50 @@ h2 {
 
 .row .field {
     flex: 1;
+}
+
+/* a password field, with its Show / Hide button inside on the right */
+.password-box {
+    position: relative;
+    display: flex;
+}
+
+.password-box input {
+    flex: 1;
+    min-width: 0;
+    padding-right: 64px; /* so the text never goes under the button */
+}
+
+.password-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 60px;
+    background: none;
+    border: none;
+    border-radius: 10px;
+    color: #94a3b8;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.password-toggle[hidden] {
+    display: none;
+}
+
+.password-toggle:hover {
+    color: #e2e8f0;
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: -2px;
+}
+
+/* Edge has its own eye button, one is enough */
+.password-box input::-ms-reveal {
+    display: none;
 }
 
 /* a short help text under a form field */

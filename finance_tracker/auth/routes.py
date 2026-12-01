@@ -1,4 +1,4 @@
-"""HTTP layer for accounts (US-10, US-11). No SQL and no validation rules in here."""
+"""HTTP layer for accounts (US-10, US-11, US-15). No SQL and no validation rules in here."""
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_user, logout_user
 from sqlalchemy.exc import IntegrityError
@@ -7,13 +7,14 @@ from ..database import db
 from ..validation import ValidationError
 from ..web import is_safe_path
 from .repository import UserRepository
-from .validation import MIN_PASSWORD_LENGTH, parse_email, validate_registration
+from .validation import MIN_PASSWORD_LENGTH, parse_email, parse_new_password, validate_registration
 
 bp = Blueprint("auth", __name__)
 
 EMAIL_TAKEN = "An account with this email already exists."
 # the same message for a wrong email and a wrong password, so it never says which
 LOGIN_FAILED = "Invalid email or password."
+WRONG_CURRENT_PASSWORD = "Your current password is not correct."
 
 
 def _start_session(user):
@@ -110,3 +111,31 @@ def logout():
     session.clear()
     flash("You have been logged out.", "success")
     return redirect(url_for("auth.login"))
+
+
+# ---------- change password (US-15) ----------
+
+def _change_password_page(status=200):
+    # nothing that was typed is shown again: every field is a password
+    return render_template("auth/change_password.html", min_length=MIN_PASSWORD_LENGTH), status
+
+
+@bp.route("/account/password", methods=["GET", "POST"])
+def change_password():
+    if request.method == "GET":
+        return _change_password_page()
+
+    try:
+        new = parse_new_password(request.form.get("password"), request.form.get("confirm"))
+    except ValidationError as error:
+        flash(str(error), "error")
+        return _change_password_page(400)
+
+    # always the logged-in user's own account: the form has no user id to change
+    repo = UserRepository(db.session)
+    if not repo.change_password(current_user.id, request.form.get("current", ""), new):
+        flash(WRONG_CURRENT_PASSWORD, "error")
+        return _change_password_page(400)
+
+    flash("Your password has been changed.", "success")
+    return redirect(url_for("dashboard.home"))

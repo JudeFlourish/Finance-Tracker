@@ -47,3 +47,24 @@
     </div>
 </div>
 {% endmacro %}
+
+{# a password field with a Show / Hide button, shared by every page that asks for one.
+   autocomplete is "current-password" or "new-password".
+   min_length is for a new password: adds the length limits, and the hint when hint is true #}
+{% macro password_field(label, name, autocomplete, min_length=none, hint=false, autofocus=false) %}
+<div class="field">
+    <label for="{{ name }}">{{ label }}</label>
+    <div class="password-box">
+        <input type="password" id="{{ name }}" name="{{ name }}" autocomplete="{{ autocomplete }}"
+               {%- if min_length %} minlength="{{ min_length }}" maxlength="128"{% endif %}
+               {%- if hint %} aria-describedby="{{ name }}-hint"{% endif %} autocapitalize="none" spellcheck="false" required
+               {%- if autofocus %} autofocus{% endif %}>
+        <!-- hidden until password.js runs: without JavaScript it could do nothing -->
+        <button type="button" class="password-toggle" aria-controls="{{ name }}" data-label="{{ label | lower }}"
+                aria-label="Show {{ label | lower }}" hidden>Show</button>
+    </div>
+    {% if hint %}
+    <small id="{{ name }}-hint" class="hint">At least {{ min_length }} characters.</small>
+    {% endif %}
+</div>
+{% endmacro %}

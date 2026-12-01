@@ -12,7 +12,7 @@ from finance_tracker.csrf import csrf
 from finance_tracker.expenses.models import Expense
 from finance_tracker.income.models import Income
 
-PAGES = ["/", "/expenses/", "/expenses/1/edit", "/income/", "/budgets/"]
+PAGES = ["/", "/expenses/", "/expenses/1/edit", "/income/", "/budgets/", "/account/password"]
 
 
 @pytest.fixture(autouse=True)
