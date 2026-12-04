@@ -40,3 +40,13 @@ def test_dashboard_under_2_seconds_with_1000_expenses_in_the_month(client, sessi
     assert response.status_code == 200
     assert "Expense " in response.get_data(as_text=True)
     assert seconds < 2, f"dashboard took {seconds:.2f} s"
+
+
+# US-16: the PDF report in under 3 seconds
+
+def test_pdf_report_under_3_seconds_with_1000_expenses_in_the_month(client, session, user_id):
+    add_1000_expenses(session, user_id, month="2026-11")
+    response, seconds = timed_get(client, "/report.pdf?month=2026-11")
+    assert response.status_code == 200
+    assert response.data.startswith(b"%PDF-")
+    assert seconds < 3, f"the PDF took {seconds:.2f} s"
