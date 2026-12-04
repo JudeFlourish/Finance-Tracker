@@ -26,6 +26,7 @@ The goal of this project was to learn server-side web development: routing, hand
 | Frontend | HTML (Jinja2 templates), CSS, JavaScript |
 | Charts   | Chart.js                            |
 | Storage  | SQLite, through SQLAlchemy (Flask-SQLAlchemy), migrations with Flask-Migrate (Alembic) |
+| PDF      | fpdf2                               |
 | Tooling  | uv (dependencies), pytest (tests)   |
 
 ## Getting Started
@@ -181,6 +182,7 @@ python-finance-tracker/
 │   ├── dashboard/
 │   │   ├── stats.py         # Month, recent_transactions(), budget_progress() (plain functions)
 │   │   ├── report.py        # build_report(): the month's numbers, for the dashboard and the PDF report
+│   │   ├── pdf.py           # render_pdf(): the report as a PDF (fpdf2)
 │   │   └── routes.py        # home page; only reads the other features' repositories
 │   ├── templates/
 │   │   ├── base.html        # shared layout: nav bar (Log in / Register, or your email and Log out), flash messages
@@ -200,6 +202,7 @@ python-finance-tracker/
 │   │   │   └── list.html    # add form, income list and total
 │   │   └── budgets/
 │   │       └── list.html    # one row per category: set, change or remove its budget
+│   ├── fonts/               # DejaVu Sans for the PDF, with its license
 │   └── static/
 │       ├── style.css        # Layout and dark theme
 │       ├── script.js        # chart rendering (expenses page and dashboard)
@@ -229,6 +232,7 @@ python-finance-tracker/
 │   ├── test_password_field.py  # every password field has a Show / Hide button
 │   ├── test_register.py     # register page: success, each error, duplicate email, logged in after
 │   ├── test_report.py       # the report's numbers: totals, categories, order, cents
+│   ├── test_report_pdf.py   # the PDF's text: every part, long texts, other alphabets, page breaks, speed
 │   └── test_validation.py   # shared parsers and redirect_back
 ├── migrations/
 │   ├── env.py               # Alembic set-up (made by flask db init)

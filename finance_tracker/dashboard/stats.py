@@ -3,6 +3,7 @@
 Nothing here touches Flask or the database, so it is easy to test.
 """
 import calendar
+import math
 from dataclasses import dataclass
 from datetime import date
 
@@ -74,6 +75,12 @@ def recent_transactions(expenses, income, limit=5):
     return items[:limit]
 
 
+def percent(part, whole):
+    """Rounded. Amounts so huge that the division overflows count as 100%."""
+    result = part / whole * 100
+    return round(result) if math.isfinite(result) else 100
+
+
 @dataclass(frozen=True)
 class BudgetProgress:
     """How much of one category's monthly budget has been spent (US-05)."""
@@ -93,7 +100,7 @@ class BudgetProgress:
     @property
     def percent(self):
         """For the progress bar width, so capped at 100."""
-        return min(100, round(self.spent / self.limit * 100))
+        return min(100, percent(self.spent, self.limit))
 
 
 def budget_progress(budgets, expenses):

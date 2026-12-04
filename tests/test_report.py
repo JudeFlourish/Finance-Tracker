@@ -101,6 +101,13 @@ def test_amounts_too_small_to_show_do_not_crash():
     assert spending_by_category([expense(0.001)]) == [CategorySpending("Food", 0, 100)]
 
 
+@pytest.mark.parametrize("amounts, limit", [([1e308, 1e308], 100), ([1e308], 0.01), ([1e308], 1e-300)])
+def test_huge_amounts_do_not_crash(amounts, limit):
+    r = report([expense(a) for a in amounts], budgets=[budget(limit)])
+    assert r.by_category[0].percent == 100
+    assert r.budgets[0].percent == 100
+
+
 # transactions
 
 def test_every_expense_and_income_newest_first():

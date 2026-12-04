@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from ..categories import CATEGORIES
 from ..models import total
-from .stats import BudgetProgress, Month, Transaction, budget_progress, recent_transactions
+from .stats import BudgetProgress, Month, Transaction, budget_progress, percent, recent_transactions
 
 
 @dataclass(frozen=True)
@@ -53,7 +53,7 @@ def spending_by_category(expenses):
     # not the rounded total: it can be 0 when the only amount is less than half a cent
     everything = sum(e.amount for e in expenses)
     return [
-        CategorySpending(c, total(groups[c]), round(sum(e.amount for e in groups[c]) / everything * 100))
+        CategorySpending(c, total(groups[c]), percent(sum(e.amount for e in groups[c]), everything))
         for c in names
     ]
 
