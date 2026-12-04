@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Something went wrong · Finance Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{# on its own, without base.html: see server_error in errors.py #}
+<main class="container form-page">
+    <h1>Something went wrong</h1>
+    <p class="subtitle">Sorry, this page could not be shown. The error has been written to the log, so it can be fixed.
+        Try again, or go back to the home page.</p>
+    <a href="/" class="btn">Back to home</a>
+</main>
+</body>
+</html>

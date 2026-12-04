@@ -43,6 +43,7 @@ def from_environment(instance_path):
         "SECRET_KEY": _secret_key(),
         # the SQLite file lives in instance/, which is not committed
         "DATABASE": os.environ.get("DATABASE") or os.path.join(instance_path, "finance.db"),
+        **({"LOG_FILE": os.environ["LOG_FILE"]} if os.environ.get("LOG_FILE") else {}),
         # the login session cookie: JavaScript can't read it (HttpOnly, Flask's default),
         # and other websites can't send it along with their forms (SameSite=Lax)
         "SESSION_COOKIE_HTTPONLY": True,
