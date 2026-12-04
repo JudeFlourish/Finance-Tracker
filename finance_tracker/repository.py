@@ -1,5 +1,5 @@
 """Base classes for the feature repositories. Only they talk to the database."""
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 
 class Repository:
@@ -47,6 +47,10 @@ class OwnedRepository(Repository):
     def get(self, row_id):
         # not session.get(), which looks for the id only and would find anyone's row
         return self.session.scalars(self._mine().where(self.model.id == row_id)).first()
+
+    def first_date(self):
+        """The date of this user's oldest row, or None. Only for models with a date."""
+        return self.session.scalar(select(func.min(self.model.date)).where(self.model.user_id == self.user_id))
 
     def delete(self, row_id):
         """Returns False when this user has no row with that id."""

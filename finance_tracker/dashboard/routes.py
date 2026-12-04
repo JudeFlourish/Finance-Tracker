@@ -1,4 +1,4 @@
-"""Home dashboard: one month at a glance (US-04, US-05), and its PDF report (US-16).
+"""Home dashboard: one month at a glance (US-04, US-05), its forecast (US-17) and its PDF report (US-16).
 
 Only reads, through the other features' repositories. It never queries the database itself;
 the quick-add forms post to the expenses and income pages, which send the
@@ -17,6 +17,7 @@ from ..expenses.filters import ExpenseFilter
 from ..expenses.repository import ExpenseRepository
 from ..income.repository import IncomeRepository
 from . import stats
+from .forecast import History, build_forecast, history_months
 from .pdf import render_pdf
 from .report import build_report
 
@@ -24,6 +25,11 @@ bp = Blueprint("dashboard", __name__)
 
 # how many lines "recent activity" shows
 RECENT = 5
+
+
+def _today():
+    # its own function, so tests can pretend it is another day
+    return date.today()
 
 
 def _month_from_url(today):
@@ -39,18 +45,36 @@ def _load(month):
     return expenses, income, budgets
 
 
+def _forecast(month, expenses, income, budgets):
+    """Only for the month we are in: the past is known, and the future has no data yet."""
+    def history(repo, read):
+        # each from the user's own first record, not from before they used the app
+        months = history_months(month, repo.first_date())
+        if not months:
+            return History([], 0)
+        return History(read(repo, months[-1].start, months[0].end), len(months))
+
+    past_expenses = history(ExpenseRepository(db.session, current_user.id),
+                            lambda repo, start, end: repo.list(ExpenseFilter(start=start, end=end)))
+    past_income = history(IncomeRepository(db.session, current_user.id),
+                          lambda repo, start, end: repo.list(start=start, end=end))
+    return build_forecast(month, expenses, income, past_expenses, past_income, budgets)
+
+
 @bp.get("/")
 def home():
-    today = date.today()
+    today = _today()
     month = _month_from_url(today)
     expenses, income, budgets = _load(month)
 
     # the same numbers as in the PDF report
     report = build_report(month, expenses, income, budgets)
+    is_current_month = month.contains(today.isoformat())
     return render_template(
         "dashboard/home.html",
         month=month,
-        is_current_month=month.contains(today.isoformat()),
+        is_current_month=is_current_month,
+        forecast=_forecast(month, expenses, income, budgets) if is_current_month else None,
         earned=report.earned,
         spent=report.spent,
         balance=report.balance,
@@ -68,7 +92,7 @@ def home():
 
 @bp.get("/report.pdf")
 def report_pdf():
-    month = _month_from_url(date.today())
+    month = _month_from_url(_today())
     report = build_report(month, *_load(month))
     return Response(render_pdf(report), mimetype="application/pdf", headers={
         # attachment: download it as a file, with the month in its name
