@@ -11,7 +11,7 @@ from finance_tracker import create_app
 from finance_tracker.config import ConfigError, read_switch
 
 ROOT = Path(__file__).parent.parent
-SETTINGS = ("SECRET_KEY", "FLASK_DEBUG", "DATABASE", "SESSION_COOKIE_SECURE")
+SETTINGS = ("SECRET_KEY", "FLASK_DEBUG", "DATABASE", "LOG_FILE", "SESSION_COOKIE_SECURE")
 
 
 @pytest.fixture(autouse=True)
@@ -125,7 +125,7 @@ def test_cookie_settings(monkeypatch, switch, base_url, secure):
 
 def start(*command, typed="", **env):
     # set to "" instead of removed, so a real .env file can't fill them in
-    clean = os.environ | {name: "" for name in SETTINGS if name != "DATABASE"} | env
+    clean = os.environ | {name: "" for name in SETTINGS if name not in ("DATABASE", "LOG_FILE")} | env
     return subprocess.run([sys.executable, *command], cwd=ROOT, env=clean,
                           capture_output=True, text=True, timeout=20, input=typed)
 

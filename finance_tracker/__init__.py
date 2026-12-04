@@ -7,7 +7,7 @@ import os
 
 from flask import Flask
 
-from . import config, csrf, database, importer, web
+from . import config, csrf, database, errors, importer, web
 from .auth import login
 
 
@@ -20,6 +20,7 @@ def create_app(test_config=None):
 
     # make the folder for the SQLite file (instance/ by default, not committed)
     os.makedirs(os.path.dirname(os.path.abspath(app.config["DATABASE"])), exist_ok=True)
+    errors.init_app(app)
     database.init_app(app)
     login.init_app(app)
     # after login: a logged-out visitor is sent to the login page, not told about a token

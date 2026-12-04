@@ -118,6 +118,7 @@ is required. A missing key or an unclear value stops the app from starting, with
 | `SECRET_KEY` | none, required (random in debug mode and tests) | Signs the login cookie. The placeholder `change-me` counts as missing |
 | `FLASK_DEBUG` | `0` (off)                        | `1`: restart on code changes and show errors in the browser. Only on your own machine |
 | `DATABASE`   | `instance/finance.db`             | SQLite database file        |
+| `LOG_FILE`   | `finance.log` next to the database | Where unhandled errors are written, with the time and the traceback |
 | `SESSION_COOKIE_SECURE` | `0`: Secure when the request is HTTPS | `1`: always Secure, for a proxy that handles HTTPS. Over plain HTTP nobody can log in with it |
 
 While developing, put `FLASK_DEBUG=1` in `.env`. The login cookie is always `HttpOnly` and `SameSite=Lax`.
@@ -156,6 +157,7 @@ python-finance-tracker/
 │   ├── validation.py        # ValidationError + shared field parsers
 │   ├── web.py               # redirect_back(), nav bar links, 404 page
 │   ├── charts.py            # chart data (totals per category and per day), expenses only
+│   ├── errors.py            # unhandled errors: written to the log file, short page for the visitor
 │   ├── importer.py          # flask import-json command (old expenses.json)
 │   ├── auth/
 │   │   ├── models.py        # User model (users table: email, password hash, created_at)
@@ -188,6 +190,7 @@ python-finance-tracker/
 │   ├── templates/
 │   │   ├── base.html        # shared layout: nav bar (Log in / Register, or your email and Log out), flash messages
 │   │   ├── 404.html         # page not found, in the app's layout
+│   │   ├── 500.html         # something went wrong (on its own, without the layout)
 │   │   ├── csrf_error.html  # shown when a form has no valid token
 │   │   ├── _forms.html      # expense, income and password form fields, shared by every form
 │   │   ├── auth/
@@ -219,6 +222,7 @@ python-finance-tracker/
 │   ├── test_csrf.py         # every form has a token, nothing works without it, escaping
 │   ├── test_dashboard.py    # months, balance, budget progress, recent activity, quick add
 │   ├── test_db.py           # tables, constraints, SQLAlchemy session
+│   ├── test_errors.py       # an error is logged with time and message, the visitor sees no details
 │   ├── test_expense_repository.py  # repository, filters, validate_expense
 │   ├── test_expenses.py     # routes, filters, export, charts
 │   ├── test_importer.py     # import-json: good, bad and partly bad files
@@ -338,6 +342,7 @@ Categories: Food, Transport, Rent, Utilities, Health, Entertainment, Education, 
 This is a learning project, and these trade-offs were made on purpose:
 
 - **Changing the password doesn't log out other browsers** that are already logged in.
+- **Errors are only logged to a file**, nobody is told. Read `instance/finance.log` now and then.
 - **Charts need internet**, because Chart.js is loaded from a CDN.
 
 ## Roadmap

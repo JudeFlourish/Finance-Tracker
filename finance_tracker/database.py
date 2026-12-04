@@ -87,6 +87,9 @@ def init_app(app):
     # DATABASE is a file path (see config.py), SQLAlchemy wants it as a URL
     path = os.path.abspath(app.config["DATABASE"])
     app.config.setdefault("SQLALCHEMY_DATABASE_URI", f"sqlite:///{path}")
+    # an error message names the query but not its values, so no data or password
+    # hash ends up in the log (see errors.py)
+    app.config.setdefault("SQLALCHEMY_ENGINE_OPTIONS", {"hide_parameters": True})
     db.init_app(app)
     with app.app_context():
         # SQLite only checks foreign keys (like user_id) when asked, on every connection
