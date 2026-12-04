@@ -143,6 +143,11 @@ h2 {
     margin-bottom: 24px;
 }
 
+/* to the far right of a row, like Download PDF */
+.push-right {
+    margin-left: auto;
+}
+
 .month-nav h1 {
     margin: 0;
     min-width: 220px;

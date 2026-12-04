@@ -15,6 +15,7 @@ The goal of this project was to learn server-side web development: routing, hand
 - **Running total** for the current filter
 - **Charts:** spending by category (pie) and spending over time (bar)
 - **CSV export** of exactly what the current filter shows
+- **PDF report** of any month from the dashboard: totals, budgets, spending by category and every transaction
 - **Server-side validation** of every form field (required, numeric, positive, known category)
 - **Responsive dark UI** that stacks into a single column on small screens
 
@@ -183,7 +184,7 @@ python-finance-tracker/
 │   │   ├── stats.py         # Month, recent_transactions(), budget_progress() (plain functions)
 │   │   ├── report.py        # build_report(): the month's numbers, for the dashboard and the PDF report
 │   │   ├── pdf.py           # render_pdf(): the report as a PDF (fpdf2)
-│   │   └── routes.py        # home page; only reads the other features' repositories
+│   │   └── routes.py        # home page and /report.pdf; only reads the other features' repositories
 │   ├── templates/
 │   │   ├── base.html        # shared layout: nav bar (Log in / Register, or your email and Log out), flash messages
 │   │   ├── 404.html         # page not found, in the app's layout
@@ -224,7 +225,7 @@ python-finance-tracker/
 │   ├── test_income.py       # income page, repository, rules and validation
 │   ├── test_migrations.py   # new and old databases upgrade, data kept, models match migrations
 │   ├── test_ownership.py    # every row has an owner, migration 0003 keeps all data
-│   ├── test_performance.py  # expenses page and dashboard under 2 s with 1,000 expenses
+│   ├── test_performance.py  # pages under 2 s and the PDF under 3 s, with 1,000 expenses
 │   ├── test_layout.py       # forms are in the same place on every page
 │   ├── test_login.py        # log in and out, same error for any wrong detail, safe next, cookie
 │   ├── test_private_data.py # two people: neither sees or changes the other's data
@@ -232,6 +233,7 @@ python-finance-tracker/
 │   ├── test_password_field.py  # every password field has a Show / Hide button
 │   ├── test_register.py     # register page: success, each error, duplicate email, logged in after
 │   ├── test_report.py       # the report's numbers: totals, categories, order, cents
+│   ├── test_report_download.py  # /report.pdf: button, file, same totals as the dashboard, own data only
 │   ├── test_report_pdf.py   # the PDF's text: every part, long texts, other alphabets, page breaks, speed
 │   └── test_validation.py   # shared parsers and redirect_back
 ├── migrations/
@@ -259,6 +261,7 @@ listed in `PUBLIC_ENDPOINTS` in `auth/login.py`.
 | Method | Route                   | Description                                                        |
 |--------|-------------------------|--------------------------------------------------------------------|
 | GET    | `/`                     | Home dashboard for a month. Optional query param: `month=YYYY-MM`  |
+| GET    | `/report.pdf`           | PDF report of a month, `finance-report-YYYY-MM.pdf`. Optional query param: `month=YYYY-MM` |
 | GET    | `/expenses/`            | Expenses page. Optional query params: `start`, `end`, `category`   |
 | POST   | `/expenses/add`         | Validates the form and creates an expense                          |
 | GET    | `/expenses/<id>/edit`   | Edit page, filled in with the expense's current values             |

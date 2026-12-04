@@ -12,6 +12,8 @@
         {% if not is_current_month %}
         <a href="{{ url_for('dashboard.home') }}" class="small-link">Back to this month</a>
         {% endif %}
+        <!-- the report of the month on screen -->
+        <a href="{{ url_for('dashboard.report_pdf', month=month.param) }}" class="btn btn-blue push-right">Download PDF</a>
     </div>
 
     <div class="stats">
