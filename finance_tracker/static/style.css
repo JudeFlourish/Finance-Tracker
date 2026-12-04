@@ -143,6 +143,18 @@ h2 {
     margin-bottom: 24px;
 }
 
+/* forecast: expected spending, income and balance in one row */
+.forecast-totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    margin: 12px 0;
+}
+
+.forecast-totals p {
+    margin: 0;
+}
+
 /* to the far right of a row, like Download PDF */
 .push-right {
     margin-left: auto;

@@ -10,6 +10,7 @@ The goal of this project was to learn server-side web development: routing, hand
 - **Home dashboard:** pick a month and see its income, spending and balance (income − spending), quick-add an expense or income, budget progress (spent vs limit per category), recent activity and charts
 - **Income:** record money coming in (source, amount, date), see the total, delete entries; kept apart from expenses
 - **Accounts:** register, log in and change your password, with a Show / Hide button in every password field; your data is private to you
+- **Forecast** of the current month: expected spending per category, income and balance, and budgets it will go over
 - **Monthly budgets:** set, change or remove a spending limit for any category
 - **Filter** by start date, end date and category
 - **Running total** for the current filter
@@ -153,7 +154,7 @@ python-finance-tracker/
 │   ├── categories.py        # category list and chart colours
 │   ├── models.py            # Entry base model (shared by expenses and income)
 │   ├── ownership.py         # Owned (user_id on a model), old data goes to the first account
-│   ├── repository.py        # Repository (one transaction per save), OwnedRepository (one user's rows only)
+│   ├── repository.py        # Repository (one transaction per save), OwnedRepository (one user's rows only, first_date)
 │   ├── validation.py        # ValidationError + shared field parsers
 │   ├── web.py               # redirect_back(), nav bar links, 404 page
 │   ├── charts.py            # chart data (totals per category and per day), expenses only
@@ -185,6 +186,7 @@ python-finance-tracker/
 │   ├── dashboard/
 │   │   ├── stats.py         # Month, recent_transactions(), budget_progress() (plain functions)
 │   │   ├── report.py        # build_report(): the month's numbers, for the dashboard and the PDF report
+│   │   ├── forecast.py      # build_forecast(): how the current month will probably end
 │   │   ├── pdf.py           # render_pdf(): the report as a PDF (fpdf2)
 │   │   └── routes.py        # home page and /report.pdf; only reads the other features' repositories
 │   ├── templates/
@@ -222,6 +224,7 @@ python-finance-tracker/
 │   ├── test_csrf.py         # every form has a token, nothing works without it, escaping
 │   ├── test_dashboard.py    # months, balance, budget progress, recent activity, quick add
 │   ├── test_db.py           # tables, constraints, SQLAlchemy session
+│   ├── test_forecast.py     # the forecast: history months, averages, budgets, on the dashboard
 │   ├── test_errors.py       # an error is logged with time and message, the visitor sees no details
 │   ├── test_expense_repository.py  # repository, filters, validate_expense
 │   ├── test_expenses.py     # routes, filters, export, charts
@@ -335,6 +338,7 @@ Categories: Food, Transport, Rent, Utilities, Health, Entertainment, Education, 
 - **Layers.** Routes only handle HTTP; validation and database access live in their own modules (`validation.py`, `repository.py`).
 - **Safe output and queries.** Jinja2 escapes user input when rendering, chart data is passed to JavaScript with `tojson`, and SQL always uses `?` parameters.
 - **Charts are prepared in Python.** Totals per category and per day are calculated on the backend; JavaScript only draws them.
+- **A simple forecast first.** The forecast uses the average of your last 3 full months, never less than what you already spent. With only a few months of data, models like ARIMA or pretrained ones (Chronos, TimesFM) have too little to learn from; the average is also the benchmark they would have to beat. It lives in `dashboard/forecast.py`, so it can be replaced without changing the page.
 - **Fast with real amounts of data.** With 1,000 expenses the dashboard and the expenses page are each served in well under 0.1 seconds (the target is under 2 seconds). Filtering by date uses an index; `tests/test_performance.py` checks the target on every test run.
 
 ## Known Limitations
