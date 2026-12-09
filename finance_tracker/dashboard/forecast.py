@@ -46,6 +46,7 @@ class Accuracy:
     months: int
     model_error: float     # off by this much a month on average, in $
     baseline_error: float
+    predicted: tuple = ()  # the model's total for each tested month, oldest first
 
     @property
     def better_by(self):
@@ -64,6 +65,9 @@ class MonthForecast:
     income_usual: float
     income_method: str = methods.BASELINE.name
     accuracy: Accuracy | None = None  # None with too little history to test
+    # what was really spent and earned in each month before this one, oldest first (for the chart)
+    past_spending: tuple = ()
+    past_income: tuple = ()
 
     @property
     def spending_so_far(self):
@@ -133,12 +137,14 @@ def check_on_past_months(series_by_category, months=methods.TEST_MONTHS):
     length = len(next(iter(series_by_category.values()), []))
     if length < methods.MIN_MONTHS_TO_TEST + months:
         return None
-    model, baseline = [], []
+    model, baseline, predicted = [], [], []
     for t in range(length - months, length):
         actual = sum(s[t] for s in series_by_category.values())
-        model.append(abs(sum(methods.predict(s[:t]).value for s in series_by_category.values()) - actual))
+        forecast = sum(methods.predict(s[:t]).value for s in series_by_category.values())
+        predicted.append(round(forecast, 2))
+        model.append(abs(forecast - actual))
         baseline.append(abs(sum(methods.average(s[:t]) for s in series_by_category.values()) - actual))
-    return Accuracy(months, round(sum(model) / months, 2), round(sum(baseline) / months, 2))
+    return Accuracy(months, round(sum(model) / months, 2), round(sum(baseline) / months, 2), tuple(predicted))
 
 
 @dataclass(frozen=True)
@@ -166,8 +172,8 @@ def build_forecast(month, expenses, income, past_expenses, past_income, budgets)
     series = {c: monthly_series(entries, month, months_used) for c, entries in series.items()}
     predicted = {c: methods.predict(s) for c, s in series.items()}
     limits = {b.category: b.monthly_limit for b in budgets}
-    income_predicted = (methods.predict(monthly_series(past_income.entries, month, past_income.months))
-                        if past_income.months else None)
+    income_series = monthly_series(past_income.entries, month, past_income.months)
+    income_predicted = methods.predict(income_series) if past_income.months else None
 
     # every category with spending now or before; unknown ones last, like everywhere
     order = {c: i for i, c in enumerate(CATEGORIES)}
@@ -183,4 +189,6 @@ def build_forecast(month, expenses, income, past_expenses, past_income, budgets)
         income_usual=income_predicted.value if income_predicted else 0,
         income_method=income_predicted.method if income_predicted else methods.BASELINE.name,
         accuracy=check_on_past_months(series),
+        past_spending=tuple(round(sum(month_totals), 2) for month_totals in zip(*series.values())),
+        past_income=tuple(income_series),
     )

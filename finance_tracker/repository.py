@@ -44,6 +44,15 @@ class OwnedRepository(Repository):
         self._commit()
         return row.id  # the database gives the id on commit
 
+    def add_many(self, rows):
+        """Insert all of them in one transaction: either every row is saved or none.
+        Rows of different tables may be mixed (the importer saves expenses and income together)."""
+        for row in rows:
+            row.user_id = self.user_id
+        self.session.add_all(rows)
+        self._commit()
+        return len(rows)
+
     def get(self, row_id):
         # not session.get(), which looks for the id only and would find anyone's row
         return self.session.scalars(self._mine().where(self.model.id == row_id)).first()

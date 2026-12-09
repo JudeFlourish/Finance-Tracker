@@ -159,6 +159,15 @@ h2 {
     margin: 0 0 12px;
 }
 
+.forecast-charts {
+    margin: 16px 0;
+}
+
+.forecast-charts h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+}
+
 /* to the far right of a row, like Download PDF */
 .push-right {
     margin-left: auto;

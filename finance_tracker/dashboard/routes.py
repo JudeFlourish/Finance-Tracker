@@ -11,7 +11,7 @@ from flask_login import current_user
 
 from ..budgets.repository import BudgetRepository
 from ..categories import CATEGORIES, COLORS
-from ..charts import chart_data
+from ..charts import chart_data, forecast_chart_data
 from ..database import db
 from ..expenses.filters import ExpenseFilter
 from ..expenses.repository import ExpenseRepository
@@ -70,11 +70,13 @@ def home():
     # the same numbers as in the PDF report
     report = build_report(month, expenses, income, budgets)
     is_current_month = month.contains(today.isoformat())
+    forecast = _forecast(month, expenses, income, budgets) if is_current_month else None
     return render_template(
         "dashboard/home.html",
         month=month,
         is_current_month=is_current_month,
-        forecast=_forecast(month, expenses, income, budgets) if is_current_month else None,
+        forecast=forecast,
+        forecast_chart=forecast_chart_data(forecast) if forecast else None,
         earned=report.earned,
         spent=report.spent,
         balance=report.balance,

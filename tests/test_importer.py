@@ -113,3 +113,47 @@ def test_not_utf8_file_imports_nothing(app, tmp_path, session, user_id):
     assert result.exit_code == 1
     assert "Not valid JSON" in result.output
     assert saved(session, user_id) == []
+
+
+# expenses and income in one file
+
+def income(**fields):
+    record = {"source": "Salary", "amount": 2000, "date": "2026-11-01"}
+    record.update(fields)
+    return record
+
+
+def saved_income(session, user_id):
+    from finance_tracker.income.repository import IncomeRepository
+    return IncomeRepository(session, user_id).list()
+
+
+def test_imports_expenses_and_income(run_import, session, user_id):
+    result = run_import({"expenses": [good(), good(description="Bus")], "income": [income()]})
+    assert result.exit_code == 0, result.output
+    assert "Imported 2 expenses and 1 income entries" in result.output
+    assert [e.description for e in saved(session, user_id)] == ["Lunch", "Bus"]
+    assert [(i.source, i.amount, i.user_id) for i in saved_income(session, user_id)] == [("Salary", 2000, user_id)]
+
+
+def test_only_income(run_import, session, user_id):
+    result = run_import({"income": [income()]})
+    assert result.exit_code == 0, result.output
+    assert saved(session, user_id) == []
+    assert len(saved_income(session, user_id)) == 1
+
+
+@pytest.mark.parametrize("content, message", [
+    ({}, "Expected a list of expenses"),
+    ({"expenses": [], "incomes": []}, "Expected a list of expenses"),  # a typo is not ignored
+    ({"income": {"source": "x"}}, "Expected a list of expenses"),
+    ({"income": ["Salary"]}, "Income 1 is not an object"),
+    ({"income": [income(source="")]}, "Income 1: Please write where the income came from"),
+    ({"income": [income(), income(amount=-5)]}, "Income 2: Please enter a positive number"),
+])
+def test_bad_income_imports_nothing(run_import, session, user_id, content, message):
+    result = run_import({"expenses": [good()], **content} if content else content)
+    assert result.exit_code == 1
+    assert message in result.output
+    assert saved(session, user_id) == []
+    assert saved_income(session, user_id) == []

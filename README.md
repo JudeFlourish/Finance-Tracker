@@ -12,6 +12,7 @@ The goal of this project was to learn server-side web development: routing, hand
 - **Accounts:** register, log in and change your password, with a Show / Hide button in every password field; your data is private to you
 - **Forecast** of the current month: expected spending per category, income and balance, and budgets it will go over
 - **Forecasting model**: per category it picks the method (average, weighted average, trend or seasonal) that was most accurate on that category's past months, and shows how much better it did than a plain average
+- **Forecast charts**: income and spending of the last 12 months with this month's forecast (dashed) and what the model would have forecast for those months, and per category: so far, expected and the budget
 - **Demo data**: `flask seed-demo` creates an account with three years of made-up data to try the forecast
 - **Monthly budgets:** set, change or remove a spending limit for any category
 - **Filter** by start date, end date and category
@@ -105,7 +106,10 @@ Earlier versions saved expenses in `expenses.json`. To move them into the databa
 uv run flask --app financeapp import-json expenses.json --user you@example.com
 ```
 
-Every expense is checked first with the same rules as the add form. If any one is
+The file can also hold income: an object with an `"expenses"` list and an `"income"` list
+(each income has `source`, `amount` and `date`).
+
+Every expense and income is checked first with the same rules as the add forms. If any one is
 invalid, or the file is missing or not valid JSON, nothing is imported. Old ids are
 not kept; the database gives each expense a new one. Run it only once, because
 running it again adds the same expenses a second time.
@@ -174,9 +178,9 @@ python-finance-tracker/
 │   ├── repository.py        # Repository (one transaction per save), OwnedRepository (one user's rows only, first_date)
 │   ├── validation.py        # ValidationError + shared field parsers
 │   ├── web.py               # redirect_back(), nav bar links, 404 page
-│   ├── charts.py            # chart data (totals per category and per day), expenses only
+│   ├── charts.py            # chart data: expenses per category and per day, and the forecast charts
 │   ├── errors.py            # unhandled errors: written to the log file, short page for the visitor
-│   ├── importer.py          # flask import-json command (old expenses.json)
+│   ├── importer.py          # flask import-json command (expenses, and income too)
 │   ├── demo.py              # flask seed-demo command (three years of made-up data)
 │   ├── auth/
 │   │   ├── models.py        # User model (users table: email, password hash, created_at)
@@ -245,6 +249,7 @@ python-finance-tracker/
 │   ├── test_db.py           # tables, constraints, SQLAlchemy session
 │   ├── test_forecast.py     # the forecast: history months, averages, budgets, on the dashboard
 │   ├── test_forecast_model.py  # the methods, choosing by backtest, accuracy, demo data
+│   ├── test_forecast_chart.py  # data of the forecast charts, on the dashboard
 │   ├── test_errors.py       # an error is logged with time and message, the visitor sees no details
 │   ├── test_expense_repository.py  # repository, filters, validate_expense
 │   ├── test_expenses.py     # routes, filters, export, charts
