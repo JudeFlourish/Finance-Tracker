@@ -58,6 +58,18 @@
         {% for c in forecast.over_budget %}
         <p class="budget-note negative">{{ c.category }}: expected ${{ "%.2f"|format(c.expected) }}, ${{ "%.2f"|format(c.over_by) }} over its budget</p>
         {% endfor %}
+        <div class="charts forecast-charts">
+            <div>
+                <h3>Month by month</h3>
+                <div class="chart-box"><canvas id="forecastLineChart" role="img"
+                    aria-label="Income and spending of the past months, and the forecast for {{ month.label }}"></canvas></div>
+            </div>
+            <div>
+                <h3>{{ month.label }} per category</h3>
+                <div class="chart-box"><canvas id="forecastCategoryChart" role="img"
+                    aria-label="Spent so far, expected and budget per category in {{ month.label }}"></canvas></div>
+            </div>
+        </div>
         {% if forecast.categories %}
         <table>
             <thead>
@@ -186,6 +198,8 @@
 <script>
     // data comes from charts.py, python dict -> javascript object (expenses only, never income)
     const chartData = {{ chart_data|tojson }};
+    // the forecast charts, null when there is no forecast
+    const forecastChart = {{ forecast_chart|tojson }};
 </script>
 <script src="{{ url_for('static', filename='script.js') }}"></script>
 {% endblock %}
