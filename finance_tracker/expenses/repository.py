@@ -9,14 +9,6 @@ class ExpenseRepository(OwnedRepository):
     """All database access for one user's expenses."""
     model = Expense
 
-    def add_many(self, expenses):
-        """Insert all of them in one transaction: either every row is saved or none."""
-        for expense in expenses:
-            expense.user_id = self.user_id
-        self.session.add_all(expenses)
-        self._commit()
-        return len(expenses)
-
     def update(self, expense):
         """Save expense's values onto the stored expense with the same id.
         Returns False when this user has no expense with that id."""

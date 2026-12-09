@@ -106,7 +106,10 @@ Earlier versions saved expenses in `expenses.json`. To move them into the databa
 uv run flask --app financeapp import-json expenses.json --user you@example.com
 ```
 
-Every expense is checked first with the same rules as the add form. If any one is
+The file can also hold income: an object with an `"expenses"` list and an `"income"` list
+(each income has `source`, `amount` and `date`).
+
+Every expense and income is checked first with the same rules as the add forms. If any one is
 invalid, or the file is missing or not valid JSON, nothing is imported. Old ids are
 not kept; the database gives each expense a new one. Run it only once, because
 running it again adds the same expenses a second time.
@@ -177,7 +180,7 @@ python-finance-tracker/
 │   ├── web.py               # redirect_back(), nav bar links, 404 page
 │   ├── charts.py            # chart data: expenses per category and per day, and the forecast charts
 │   ├── errors.py            # unhandled errors: written to the log file, short page for the visitor
-│   ├── importer.py          # flask import-json command (old expenses.json)
+│   ├── importer.py          # flask import-json command (expenses, and income too)
 │   ├── demo.py              # flask seed-demo command (three years of made-up data)
 │   ├── auth/
 │   │   ├── models.py        # User model (users table: email, password hash, created_at)
