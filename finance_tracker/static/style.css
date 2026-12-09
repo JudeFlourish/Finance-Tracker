@@ -155,6 +155,10 @@ h2 {
     margin: 0;
 }
 
+.forecast-accuracy {
+    margin: 0 0 12px;
+}
+
 /* to the far right of a row, like Download PDF */
 .push-right {
     margin-left: auto;

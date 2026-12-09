@@ -17,7 +17,7 @@ from ..expenses.filters import ExpenseFilter
 from ..expenses.repository import ExpenseRepository
 from ..income.repository import IncomeRepository
 from . import stats
-from .forecast import History, build_forecast, history_months
+from .forecast import MODEL_MONTHS, History, build_forecast, history_months
 from .pdf import render_pdf
 from .report import build_report
 
@@ -49,7 +49,7 @@ def _forecast(month, expenses, income, budgets):
     """Only for the month we are in: the past is known, and the future has no data yet."""
     def history(repo, read):
         # each from the user's own first record, not from before they used the app
-        months = history_months(month, repo.first_date())
+        months = history_months(month, repo.first_date(), MODEL_MONTHS)
         if not months:
             return History([], 0)
         return History(read(repo, months[-1].start, months[0].end), len(months))
