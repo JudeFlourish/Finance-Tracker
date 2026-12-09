@@ -146,7 +146,7 @@ def section(page):
 def test_dashboard_shows_the_forecast(client, today, history):
     shown = section(client.get("/").text)
     assert shown.startswith("December 2026</h2>")
-    assert "your last 3 full months" in shown
+    assert "your last 4 full months;" in shown  # August too, but the average is of the last 3
     assert "Spending <strong>$1000.00</strong> <span class=\"hint\">($50.00 so far)</span>" in shown
     assert "Income <strong class=\"income\">$2000.00</strong>" in shown
     assert "Balance <strong class=\"income\">$1000.00</strong>" in shown
@@ -171,7 +171,7 @@ def test_new_user_is_told_to_wait(client, today):
 def test_one_month_of_history_says_so(client, today, session, user_id):
     ExpenseRepository(session, user_id).add(Expense(description="Rent", amount=700, date="2026-11-30", category="Rent"))
     shown = section(client.get("/").text)
-    assert "your last 1 full month)" in shown
+    assert "your last 1 full month;" in shown
     assert "Spending <strong>$700.00</strong>" in shown
 
 
@@ -181,7 +181,7 @@ def test_old_income_does_not_lower_the_usual_spending(client, today, session, us
     IncomeRepository(session, user_id).add(Income(source="Gift", amount=300, date="2021-03-20"))
     ExpenseRepository(session, user_id).add(Expense(description="Rent", amount=700, date="2026-11-01", category="Rent"))
     shown = section(client.get("/").text)
-    assert "your last 1 full month)" in shown
+    assert "your last 1 full month;" in shown
     assert "Spending <strong>$700.00</strong>" in shown
     assert "Income <strong class=\"income\">$0.00</strong>" in shown
 

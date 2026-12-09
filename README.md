@@ -11,6 +11,8 @@ The goal of this project was to learn server-side web development: routing, hand
 - **Income:** record money coming in (source, amount, date), see the total, delete entries; kept apart from expenses
 - **Accounts:** register, log in and change your password, with a Show / Hide button in every password field; your data is private to you
 - **Forecast** of the current month: expected spending per category, income and balance, and budgets it will go over
+- **Forecasting model**: per category it picks the method (average, weighted average, trend or seasonal) that was most accurate on that category's past months, and shows how much better it did than a plain average
+- **Demo data**: `flask seed-demo` creates an account with three years of made-up data to try the forecast
 - **Monthly budgets:** set, change or remove a spending limit for any category
 - **Filter** by start date, end date and category
 - **Running total** for the current filter
@@ -108,6 +110,21 @@ invalid, or the file is missing or not valid JSON, nothing is imported. Old ids 
 not kept; the database gives each expense a new one. Run it only once, because
 running it again adds the same expenses a second time.
 
+### Demo data
+
+To see the forecast with enough history, create a demo account with three years of
+made-up expenses, income and budgets, up to today:
+
+```bash
+uv run flask --app financeapp seed-demo
+# log in as demo@example.com / demo-password
+# or choose them: --email you@example.com --password something-long
+```
+
+The data has the patterns real spending has: rent that goes up once a year, food that
+slowly costs more, heating that is high in winter, presents in December. It is the same
+every time. The command refuses an email that already has an account.
+
 ### Configuration
 
 Settings are read from environment variables, or from a `.env` file in the project folder.
@@ -160,6 +177,7 @@ python-finance-tracker/
 │   ├── charts.py            # chart data (totals per category and per day), expenses only
 │   ├── errors.py            # unhandled errors: written to the log file, short page for the visitor
 │   ├── importer.py          # flask import-json command (old expenses.json)
+│   ├── demo.py              # flask seed-demo command (three years of made-up data)
 │   ├── auth/
 │   │   ├── models.py        # User model (users table: email, password hash, created_at)
 │   │   ├── passwords.py     # hash_password() / check_password() (werkzeug, scrypt + salt)
@@ -187,6 +205,7 @@ python-finance-tracker/
 │   │   ├── stats.py         # Month, recent_transactions(), budget_progress() (plain functions)
 │   │   ├── report.py        # build_report(): the month's numbers, for the dashboard and the PDF report
 │   │   ├── forecast.py      # build_forecast(): how the current month will probably end
+│   │   ├── methods.py       # forecasting methods and choosing the best one by backtest
 │   │   ├── pdf.py           # render_pdf(): the report as a PDF (fpdf2)
 │   │   └── routes.py        # home page and /report.pdf; only reads the other features' repositories
 │   ├── templates/
@@ -225,6 +244,7 @@ python-finance-tracker/
 │   ├── test_dashboard.py    # months, balance, budget progress, recent activity, quick add
 │   ├── test_db.py           # tables, constraints, SQLAlchemy session
 │   ├── test_forecast.py     # the forecast: history months, averages, budgets, on the dashboard
+│   ├── test_forecast_model.py  # the methods, choosing by backtest, accuracy, demo data
 │   ├── test_errors.py       # an error is logged with time and message, the visitor sees no details
 │   ├── test_expense_repository.py  # repository, filters, validate_expense
 │   ├── test_expenses.py     # routes, filters, export, charts
@@ -339,6 +359,7 @@ Categories: Food, Transport, Rent, Utilities, Health, Entertainment, Education, 
 - **Safe output and queries.** Jinja2 escapes user input when rendering, chart data is passed to JavaScript with `tojson`, and SQL always uses `?` parameters.
 - **Charts are prepared in Python.** Totals per category and per day are calculated on the backend; JavaScript only draws them.
 - **A simple forecast first.** The forecast uses the average of your last 3 full months, never less than what you already spent. With only a few months of data, models like ARIMA or pretrained ones (Chronos, TimesFM) have too little to learn from; the average is also the benchmark they would have to beat. It lives in `dashboard/forecast.py`, so it can be replaced without changing the page.
+- **Then a model chosen by backtest.** With 6 or more months, `dashboard/methods.py` tries several methods on every category: the 3-month average, exponential smoothing (a weighted average), Holt's damped trend, "same month last year" and "last year plus the recent change". Each one forecasts every one of the last 12 months from only the months before it; the one with the smallest mean absolute error wins, and on a tie the simpler one. The dashboard also tests the whole forecast this way, choosing again each month without seeing the month it forecasts, and shows its error next to the plain average's. Everything is plain Python: no numpy, statsmodels or PyTorch on the server, and no data leaves it.
 - **Fast with real amounts of data.** With 1,000 expenses the dashboard and the expenses page are each served in well under 0.1 seconds (the target is under 2 seconds). Filtering by date uses an index; `tests/test_performance.py` checks the target on every test run.
 
 ## Known Limitations

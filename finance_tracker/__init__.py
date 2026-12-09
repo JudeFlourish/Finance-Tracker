@@ -7,7 +7,7 @@ import os
 
 from flask import Flask
 
-from . import config, csrf, database, errors, importer, web
+from . import config, csrf, database, demo, errors, importer, web
 from .auth import login
 
 
@@ -26,6 +26,7 @@ def create_app(test_config=None):
     # after login: a logged-out visitor is sent to the login page, not told about a token
     csrf.init_app(app)
     importer.init_app(app)
+    demo.init_app(app)
     web.init_app(app)
 
     _register_blueprints(app)

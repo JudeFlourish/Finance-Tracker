@@ -38,23 +38,30 @@
     <section class="card">
         <h2>Forecast for {{ month.label }}</h2>
         {% if forecast %}
-        <p class="hint">What this month will probably end with: what you have spent so far, or what you spend in an
-            average month (your last {{ forecast.months_used }} full month{{ "s" if forecast.months_used != 1 }}), whichever is more.</p>
+        <p class="hint">What this month will probably end with: what you have spent so far, or the predicted month,
+            whichever is more. Predicted from your last {{ forecast.months_used }} full month{{ "s" if forecast.months_used != 1 }};
+            each category uses the method that was most accurate on its own past months.</p>
         <div class="forecast-totals">
             <p>Spending <strong>${{ "%.2f"|format(forecast.spending_expected) }}</strong>
                 <span class="hint">(${{ "%.2f"|format(forecast.spending_so_far) }} so far)</span></p>
             <p>Income <strong class="income">${{ "%.2f"|format(forecast.income_expected) }}</strong>
-                <span class="hint">(${{ "%.2f"|format(forecast.income_so_far) }} so far)</span></p>
+                <span class="hint">(${{ "%.2f"|format(forecast.income_so_far) }} so far, {{ forecast.income_method|lower }})</span></p>
             <p>Balance <strong class="{{ 'negative' if forecast.balance_expected < 0 else 'income' }}">
                 {{- "-" if forecast.balance_expected < 0 }}${{ "%.2f"|format(forecast.balance_expected|abs) }}</strong></p>
         </div>
+        {% if forecast.accuracy %}
+        <p class="forecast-accuracy">Tested on your last {{ forecast.accuracy.months }} months, without seeing them:
+            off by <strong>${{ "%.2f"|format(forecast.accuracy.model_error) }}</strong> a month on average,
+            against ${{ "%.2f"|format(forecast.accuracy.baseline_error) }} for a plain 3-month average
+            {%- if forecast.accuracy.better_by > 0 %} ({{ forecast.accuracy.better_by }}% better){% endif %}.</p>
+        {% endif %}
         {% for c in forecast.over_budget %}
         <p class="budget-note negative">{{ c.category }}: expected ${{ "%.2f"|format(c.expected) }}, ${{ "%.2f"|format(c.over_by) }} over its budget</p>
         {% endfor %}
         {% if forecast.categories %}
         <table>
             <thead>
-                <tr><th>Category</th><th class="right">So far</th><th class="right">Usual month</th><th class="right">Expected</th></tr>
+                <tr><th>Category</th><th class="right">So far</th><th class="right">Predicted month</th><th class="right">Expected</th><th>Method</th></tr>
             </thead>
             <tbody>
                 {% for c in forecast.categories %}
@@ -63,6 +70,7 @@
                     <td class="right">${{ "%.2f"|format(c.so_far) }}</td>
                     <td class="right">${{ "%.2f"|format(c.usual) }}</td>
                     <td class="right{{ ' negative' if c.over_by }}">${{ "%.2f"|format(c.expected) }}</td>
+                    <td class="hint">{{ c.method }}{% if c.error is not none %} (off by ${{ "%.2f"|format(c.error) }}){% endif %}</td>
                 </tr>
                 {% endfor %}
             </tbody>
